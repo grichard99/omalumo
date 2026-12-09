@@ -12,11 +12,49 @@
 | `proton-release/lumo-X.Y.Z` | Opened only by the Proton release watch workflow. One per Proton release. |
 | `feat/…`, `fix/…` | One change each, from `staging`, merged back with `--no-ff`. |
 
+## One-time GitHub setup
+
+All in the repository's **Settings**. Together they make the owner the only
+person who can change anything, while anyone can still open issues.
+
+**General**
+- Features: **Issues** on. **Wiki**, **Discussions** and **Projects** off.
+- Features > Pull requests: **Collaborators only**. With no collaborators,
+  strangers can't open pull requests; the release watcher still can.
+- Pull requests: **Automatically delete head branches** on, auto-merge off.
+
+**Collaborators**
+- Nobody. Only the owner can push, tag or release.
+
+**Rules > Rulesets** (add the owner's admin role to the bypass list on both)
+- *Protect main and staging*: target `main` and `staging`. Restrict
+  deletions, block force pushes, require a pull request with 1 approval and
+  Code Owner review, require the **Verify package** status check.
+- *Owner-only release tags*: target tags matching `v*`. Restrict creations,
+  updates and deletions.
+
+**Actions > General**
+- Workflow permissions: **Read repository contents**, and tick **Allow
+  GitHub Actions to create and approve pull requests** (the watcher needs it).
+- Fork pull request workflows: **Require approval for all external
+  contributors**.
+
+**Issues > Labels**
+- Add `proton-official-release`, color `#6D4AFF`.
+
+Then run the watcher once (Actions > Proton release watch > Run workflow) to
+confirm it can still open its pull request with pull requests limited to
+collaborators. Never add a `pull_request_target` or `issue_comment` workflow
+with write permissions: either would let someone else act as the bot.
+
 ## A Proton release pull request
 
 1. The watcher opens **🛡️ PROTON OFFICIAL RELEASE: Lumo X.Y.Z** into `staging`.
    Check it's genuine: author `github-actions[bot]`, label
-   `proton-official-release`, only `pkg/` changed, **Verify package** green.
+   `proton-official-release`, branch `proton-release/lumo-X.Y.Z`, and only
+   `pkg/` changed (no `.github/` or `scripts/` files). A green **Verify
+   package** is expected but isn't proof on its own: a fork can edit the
+   workflow it runs.
 2. Read the `pkg/deb-control.txt` and `pkg/deb-contents.txt` diffs.
 3. Test on Omarchy: `git fetch && git checkout proton-release/lumo-X.Y.Z`
    in the plugin folder, then `bash pkg/install.sh`, open Lumo, send a message.

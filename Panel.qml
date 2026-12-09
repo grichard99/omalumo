@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
@@ -27,8 +28,10 @@ Panel {
 
   // Lumo's window app ids: the binary's class, and its desktop file name.
   readonly property var lumoAppIds: ["lumo-desktop", "lumo"]
-  readonly property string pluginDir: String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "").replace(/\/+$/, "")
+  readonly property string pluginDir: decodeURIComponent(String(Qt.resolvedUrl("."))).replace(/^file:\/\//, "").replace(/\/+$/, "")
   readonly property bool notificationsOn: setting("notifications", "on") !== "off"
+  readonly property bool overlayOn: setting("windowMode", "overlay") !== "tiled"
+  readonly property bool keybindOn: setting("keybind", "on") !== "off"
 
   // What pacman has: our package, or the AUR's repack of the same app.
   property bool probed: false
@@ -49,6 +52,14 @@ Panel {
   readonly property var lumoWindow: findLumoWindow(ToplevelManager.toplevels.values)
   readonly property bool lumoOpen: lumoWindow !== null
   readonly property bool lumoFocused: lumoWindow !== null && lumoWindow.activated
+
+  // When Lumo last lost focus. Moving the pointer from the centered popup up
+  // to the bar crosses whatever window is behind it, and focus follows the
+  // mouse there, so by the click Lumo has just lost focus. A click within a
+  // moment of that still counts as "Lumo was in front".
+  property real lumoBlurredAt: 0
+  readonly property int recentFocusMs: 2000
+  onLumoFocusedChanged: if (!lumoFocused) lumoBlurredAt = Date.now()
 
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
@@ -85,13 +96,20 @@ Panel {
     pacmanQuery.running = true
   }
 
-  // Left click: show Lumo, or hide it when it's the focused window.
+  // Left click. As an overlay (the default), overlay.lua decides: start
+  // Lumo, slide its overlay in, or slide it back out. As a normal window:
+  // show Lumo, or hide it when it's in front (focused, or was until the
+  // pointer travelled to the bar).
   function openLumo() {
     if (!installed) {
       root.open()
       return
     }
-    if (lumoFocused) {
+    if (overlayOn) {
+      runOverlay("_G.omalumo_setup(" + overlayGeometry() + ") _G.omalumo_toggle()")
+      return
+    }
+    if (lumoOpen && (lumoFocused || Date.now() - lumoBlurredAt < recentFocusMs)) {
       lumoWindow.close()
       return
     }
@@ -102,6 +120,74 @@ Panel {
     // Lumo runs one copy: launching again while it sits in the tray brings
     // its window back.
     Util.execArgv(["uwsm-app", "--", "gtk-launch", "lumo.desktop"])
+  }
+
+  // Loads overlay.lua into Hyprland, then runs `call`. The file is wrapped in
+  // do ... end because hyprctl would read its leading "--" comment as a flag.
+  // `call` is built here from fixed text and numbers only.
+  function runOverlay(call) {
+    Util.execArgv(["bash", "-c",
+      'hyprctl eval "do\n$(cat "$1")\nend" >/dev/null && hyprctl eval "$2" >/dev/null',
+      "omalumo-overlay", pluginDir + "/overlay.lua", call])
+  }
+
+  // The overlay's size and place: centered in the space the bar leaves,
+  // shifted half the bar's thickness away from whichever edge it's on.
+  function overlayGeometry() {
+    var pos = root.bar && root.bar.position ? String(root.bar.position) : "top"
+    var barWindow = button.QsWindow.window
+    var thick = Math.round(barWindow ? (pos === "left" || pos === "right" ? barWindow.width : barWindow.height) : 26)
+    // Lumo draws its GTK title bar above the area it reports to Hyprland,
+    // so its visible top sits this far above the position Hyprland gives it.
+    var titleBar = 32
+    var dx = pos === "left" ? Math.round(thick / 2) : pos === "right" ? -Math.round(thick / 2) : 0
+    var dy = Math.round(titleBar / 2) + (pos === "top" ? Math.round(thick / 2) : pos === "bottom" ? -Math.round(thick / 2) : 0)
+    return '{ x = "(monitor_w*0.5-window_w*0.5+(' + dx + '))", '
+         + 'y = "(monitor_h*0.5-window_h*0.5+(' + dy + '))", '
+         + 'w = "(monitor_w*0.55)", h = "(monitor_h*0.72)" }'
+  }
+
+  onOverlayOnChanged: if (!overlayOn) runOverlay("_G.omalumo_off()")
+
+  // Super+Shift+L, unless something else already has it. Applied when the
+  // plugin loads and again after every Hyprland config reload, which clears
+  // everything added at runtime (themes and toggles reload it).
+  function applyKeybind() {
+    if (!keybindOn) {
+      runOverlay("_G.omalumo_unbind()")
+      return
+    }
+    Util.execArgv(["bash", "-c",
+      'taken=false; hyprctl binds -j | jq -e "$2" >/dev/null && taken=true; '
+      + 'hyprctl eval "do\n$(cat "$1")\nend" >/dev/null && hyprctl eval "_G.omalumo_bind($taken)" >/dev/null',
+      "omalumo-keybind", pluginDir + "/overlay.lua",
+      'any(.[]; .modmask == 65 and (.key | ascii_downcase) == "l")'])
+  }
+
+  onKeybindOnChanged: applyKeybind()
+
+  // The card's switches. Keys and values are fixed strings from this file.
+  function saveSetting(key, value) {
+    Util.execArgv(["omarchy", "bar", "set", moduleName, key, value])
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event && String(event.name) === "configreloaded") root.applyKeybind()
+    }
+  }
+
+  // The card's window buttons, aimed at Lumo's window by class so they work
+  // whatever has focus. Fixed strings only.
+  function windowAction(kind) {
+    var target = 'window = "class:^lumo-desktop$"'
+    var dispatch = kind === "fullscreen"
+      ? 'hl.dsp.window.fullscreen({ mode = "fullscreen", ' + target + ' })'
+      : 'hl.dsp.window.float({ action = "toggle", ' + target + ' })'
+    root.close()
+    Util.execArgv(["hyprctl", "dispatch", dispatch])
+    if (lumoWindow) lumoWindow.activate()
   }
 
   function runInstall() {
@@ -135,7 +221,18 @@ Panel {
 
   onUpdateReadyChanged: if (updateReady) notifyUpdateReady()
   onOpenedChanged: if (opened) probe()
-  Component.onCompleted: probe()
+  // Startup waits a moment before binding, so the cleanup below from a
+  // previous copy of this widget (a plugin reload) always runs first.
+  Component.onCompleted: { probe(); bindDelay.start() }
+
+  Timer { id: bindDelay; interval: 800; onTriggered: root.applyKeybind() }
+
+  // Disabling or removing the plugin takes its shortcut and popup rule out
+  // of Hyprland, so nothing of OmaLumo is left behind.
+  Component.onDestruction: {
+    Util.execArgv(["hyprctl", "eval",
+      "if _G.omalumo_unbind then _G.omalumo_unbind() end if _G.omalumo_off then _G.omalumo_off() end"])
+  }
 
   FileView {
     id: pkgbuildFile
@@ -202,7 +299,9 @@ Panel {
     bar: root.bar
     text: "\u{F011B}"
     active: root.updateReady
-    tooltipText: root.installed ? strings.t("tooltip.open") : strings.t("tooltip.install")
+    tooltipText: !root.installed
+      ? (root.keybindOn ? strings.t("tooltip.install.keybind") : strings.t("tooltip.install"))
+      : root.keybindOn ? strings.t("tooltip.open.keybind") : strings.t("tooltip.open")
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) root.toggle()
       else root.openLumo()
@@ -278,6 +377,67 @@ Panel {
           iconText: "\u{F03CC}"
           text: strings.t("action.open")
           onClicked: { root.close(); root.openLumo() }
+        }
+
+        // Once Lumo is on screen: make it full screen, or swap between the
+        // popup and a normal tile. Super+F and Super+T do the same.
+        Row {
+          id: windowRow
+          width: parent.width
+          spacing: Style.space(8)
+          visible: root.lumoOpen
+
+          Button {
+            width: (windowRow.width - windowRow.spacing) / 2
+            bordered: true
+            focusable: true
+            iconText: "\u{F0293}"
+            text: strings.t("action.fullscreen")
+            tooltipText: "Super + F"
+            onClicked: root.windowAction("fullscreen")
+          }
+
+          Button {
+            width: (windowRow.width - windowRow.spacing) / 2
+            bordered: true
+            focusable: true
+            iconText: "\u{F0BCC}"
+            text: strings.t("action.tile")
+            tooltipText: "Super + T"
+            onClicked: root.windowAction("tile")
+          }
+        }
+
+        PanelSeparator {
+          width: parent.width
+          foreground: Commons.Color.popups.text
+        }
+
+        // The widget's settings, here because Omarchy has no screen for a
+        // bar widget's options. Each writes through `omarchy bar set`, and the
+        // change applies live.
+        Toggle {
+          width: parent.width
+          label: strings.t("setting.overlay")
+          description: strings.t("setting.overlay.description")
+          checked: root.overlayOn
+          onClicked: root.saveSetting("windowMode", root.overlayOn ? "tiled" : "overlay")
+        }
+
+        Toggle {
+          width: parent.width
+          label: strings.t("setting.keybind")
+          description: strings.t("setting.keybind.description")
+          checked: root.keybindOn
+          onClicked: root.saveSetting("keybind", root.keybindOn ? "off" : "on")
+        }
+
+        Toggle {
+          width: parent.width
+          label: strings.t("setting.notifications")
+          description: strings.t("setting.notifications.description")
+          checked: root.notificationsOn
+          onClicked: root.saveSetting("notifications", root.notificationsOn ? "off" : "on")
         }
 
         Text {

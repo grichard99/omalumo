@@ -14,21 +14,62 @@
   },
   "barWidget": {
     "displayName": "OmaLumo",
-    "description": "Click to open or hide Lumo, Proton's private AI. Right click for status, install and updates.",
+    "description": "Click to open or hide Lumo, Proton's private AI, as a centered popup. Right click for full screen, tiling, install and updates.",
     "category": "AI",
     "allowMultiple": false,
     "defaultSection": "right",
     "defaults": {
-      "notifications": "on"
+      "notifications": "on",
+      "windowMode": "overlay",
+      "keybind": "on"
     },
     "schema": [
+      {
+        "key": "windowMode",
+        "type": "enum",
+        "label": "Open Lumo as",
+        "options": [
+          {
+            "value": "overlay",
+            "label": "Popup in the center"
+          },
+          {
+            "value": "tiled",
+            "label": "Normal window"
+          }
+        ],
+        "defaultValue": "overlay"
+      },
+      {
+        "key": "keybind",
+        "type": "enum",
+        "label": "Super + Shift + L opens Lumo",
+        "options": [
+          {
+            "value": "on",
+            "label": "On"
+          },
+          {
+            "value": "off",
+            "label": "Off"
+          }
+        ],
+        "defaultValue": "on",
+        "description": "Skipped automatically if you already use that key for something else."
+      },
       {
         "key": "notifications",
         "type": "enum",
         "label": "Desktop notifications",
         "options": [
-          { "value": "on", "label": "On" },
-          { "value": "off", "label": "Off" }
+          {
+            "value": "on",
+            "label": "On"
+          },
+          {
+            "value": "off",
+            "label": "Off"
+          }
         ],
         "defaultValue": "on"
       }

@@ -1,63 +1,130 @@
 # OmaLumo
 
-Proton's [Lumo](https://lumo.proton.me) AI, built for [Omarchy](https://omarchy.org).
+**Private AI, one keystroke away on Omarchy.**
 
-A Lumo icon in your bar. Click it and Lumo opens; click again while it's focused and it tucks away into its tray, still running. Right click for its status, install and updates. OmaLumo installs Proton's official Lumo desktop app for you, and only after checking that the file really came from Proton.
+OmaLumo puts Proton's [Lumo](https://lumo.proton.me) in your bar. Press **Super + Shift + L** and Lumo slides down over your screen. Ask anything. Press it again and Lumo slides away, still running and ready for the next question.
 
-> **Unofficial.** OmaLumo is a community plugin. It is not made, signed or supported by Proton. Lumo and Proton are trademarks of Proton AG. The app OmaLumo installs is Proton's own build, byte for byte.
+<p align="center">
+  <img src="docs/demo.gif" alt="Super + Shift + L slides Lumo down, a question gets answered, and Super + Shift + L slides it away" width="900">
+</p>
 
-## Install
+## Super + Shift + L
+
+That's the whole interface.
+
+| Press | What happens |
+| --- | --- |
+| **Super + Shift + L** | Lumo slides down, centered, ready for you to type. Press again and it slides away. |
+| Click the cat in your bar | Same thing, with the mouse. |
+| **Super + F** | Lumo goes full screen. Press again to come back to the popup. |
+| **Super + T** | Lumo becomes a normal tiled window. Press again for the popup. |
+| Right click the cat | Your OmaLumo settings card (see [Settings](#settings)). |
+
+Lumo stays running in the background, so it appears instantly every time, and your conversation is still there when you come back. The shortcut follows Omarchy's own Super + Shift app keys, and if you already use Super + Shift + L for something else, OmaLumo leaves your binding alone.
+
+## Install in one command
 
 ```bash
-omarchy plugin add https://github.com/grichard99/omalumo
-omarchy bar put io.github.grichard99.omalumo --section right
+omarchy plugin add https://github.com/grichard99/omalumo --enable
 ```
 
-Then click the cat in your bar and press **Install Lumo**. A terminal opens, builds the package from `pkg/PKGBUILD`, and pacman asks for your password. Sign in to Lumo with your Proton account in your browser when it asks.
+Then:
+
+1. **Press Super + Shift + L.** The OmaLumo card opens with an **Install Lumo** button.
+2. **Press Install Lumo.** A terminal opens, downloads Proton's official app, checks it, and asks for your password once.
+3. **Press Super + Shift + L again.** Lumo slides down. Start typing.
+
+That's it. No accounts to create first, no config files to edit, no keys to bind. Signing in to a Proton account is optional, and Lumo asks you in your browser if you want to.
 
 Already have `lumo-bin` from the AUR? OmaLumo works with it, and offers to switch you to its own package of the same app.
 
-## Using it
+## Why Lumo
 
-| Do | What happens |
-| --- | --- |
-| Left click | Opens Lumo. If Lumo already has focus, hides it (Lumo keeps running in its tray). |
-| Right click | The OmaLumo card: version, install, update. |
-| Keybind | `omarchy-shell io.github.grichard99.omalumo lumo` shows or hides Lumo. Bind it in `~/.config/hypr/bindings.conf`. |
+Most AI assistants are built on collecting your conversations. [Lumo](https://proton.me/lumo) is made by Proton, the team behind Proton Mail and Proton VPN, and it works the other way around:
 
-When a new Lumo release lands in OmaLumo, the icon lights up, you get one notification, and the card offers **Update**. Notifications can be turned off in the widget's settings.
+- **No logs.** Proton keeps no record of what you ask or what Lumo answers. Once a reply is sent, the data is erased from Proton's servers.
+- **Zero-access encryption.** If you sign in, your saved chats are encrypted so only you can read them. Not Proton, not anyone else.
+- **Never used for training.** Your conversations aren't used to train the models, and aren't shared with advertisers.
+- **Open source.** Lumo's apps are open source, so anyone can check these claims.
+- **European.** Proton is based in Switzerland, and Lumo is subject to GDPR. You can delete your data anytime.
 
-## Where Lumo comes from
+### Free to use
 
-OmaLumo never hosts or rebuilds Lumo. Everything about the app is in [`pkg/`](pkg/):
+Lumo has a free plan, and you can start chatting **without even creating an account**. Sign in with a free Proton account and you also get encrypted chat history, web search for up-to-date answers, and file uploads. No credit card needed.
 
-1. **Proton's file, from Proton's server.** `pkg/PKGBUILD` downloads `Lumo_<version>_amd64.deb` from `lumo.protondownload.com`, the same server Proton's own updater uses.
-2. **Proton's signature, checked before anything changes.** Proton signs every release with its updater key (the public key is in upstream [`src-tauri/tauri.conf.json`](https://github.com/ProtonLumo/lumo-desktop/blob/master/src-tauri/tauri.conf.json), copied to `pkg/proton-lumo-updater.pub`). OmaLumo's release watcher verifies that signature with `minisign` before it will touch `pkg/`.
-3. **A pinned fingerprint.** The verified file's sha512 is pinned in the PKGBUILD. `makepkg` refuses any download that doesn't match it exactly.
-4. **Inspected.** The watcher refuses a package with files outside `/usr`, setuid files, symlinks or a different layout, and records Proton's dependency list and file list in `pkg/` so every change shows up in review.
+[Lumo Plus](https://proton.me/lumo/pricing) raises the limits on messages, history, image generation and projects, if you ever want more. OmaLumo works the same with either.
 
-## How updates reach you
+## Settings
 
+Right click the cat in your bar to open the OmaLumo card. It shows Lumo's status and version, offers install and updates, and has three switches:
+
+<p align="center">
+  <img src="docs/card.png" alt="The OmaLumo card: status, Open Lumo, Full screen, Tile or popup, and switches for the popup, Super + Shift + L and notifications" width="390">
+</p>
+
+| Switch | On (default) | Off |
+| --- | --- | --- |
+| **Open as a popup** | Lumo slides down over your screen. | Lumo opens as a normal tiled window. |
+| **Super + Shift + L** | The shortcut opens and hides Lumo. | The shortcut is removed. The cat still works. |
+| **Notifications** | One notification when a Lumo update is ready. | No notifications. |
+
+Changes apply immediately. No restart, no config file. The card uses your Omarchy theme, and the **Full screen** and **Tile or popup** buttons appear while Lumo is open.
+
+## Built for Omarchy
+
+<p align="center">
+  <img src="docs/popup.png" alt="Lumo as a centered popup over the desktop, answering a question" width="720">
+</p>
+
+- **A real popup, not a window that jumps around.** Lumo lives on its own Hyprland special workspace, the same trick as Omarchy's drop-down console, so it slides in already sized and centered, with no flicker.
+- **Omarchy's keys just work.** Super + F and Super + T behave exactly as they do for every other app.
+- **Stays out of your way.** Anything else that opens while Lumo is showing, like the browser for signing in, opens on your normal workspace instead of being hidden with Lumo.
+- **Leaves your config alone.** OmaLumo never edits your Hyprland files. Its popup rule and shortcut exist only while the plugin runs, and go away the moment you disable or remove it.
+
+## How it works
+
+OmaLumo doesn't host, rebuild or modify Lumo. It installs **Proton's official Lumo desktop app**, the exact file Proton publishes, and proves it came from Proton before it ever reaches your machine.
+
+```mermaid
+flowchart LR
+    P["Proton publishes<br/>Lumo X.Y.Z"] --> W["OmaLumo release watch<br/>(GitHub Action, every 6 hours)"]
+    W --> S{"Proton's signature<br/>checked with minisign"}
+    S -- "valid" --> I{"Package inspected:<br/>only Lumo's own files"}
+    S -- "invalid" --> X["Rejected"]
+    I -- "clean" --> PR["🛡️ PROTON OFFICIAL RELEASE<br/>pull request"]
+    I -- "anything else" --> X
+    PR --> R["Maintainer reviews<br/>and tests on Omarchy"]
+    R --> U["Your card offers<br/>Update"]
 ```
-Proton publishes Lumo X.Y.Z
-  └─ Proton release watch (GitHub Action, every 6 hours)
-       ├─ reads Proton's official update manifest
-       ├─ downloads the .deb, verifies Proton's signature, inspects it
-       └─ opens a "🛡️ PROTON OFFICIAL RELEASE" pull request into staging
-            └─ maintainer reviews, tests on Omarchy, merges, releases to main
-                 └─ omarchy plugin update → your card offers Update
-```
 
-Nothing updates without a person reviewing it. Release pull requests are easy to tell apart from anything a person sends: they come from `github-actions[bot]`, on a `proton-release/` branch, with the purple `proton-official-release` label, and change only `pkg/`.
+1. **Proton's file, from Proton's server.** The package downloads `Lumo_<version>_amd64.deb` from `lumo.protondownload.com`, the same server Proton's own updater uses. It's never rehosted.
+2. **Proton's signature, verified with [minisign](https://jedisct1.github.io/minisign/).** Proton signs every Lumo release with its private updater key. OmaLumo checks each new release against Proton's public key, built into its scripts and copied from Proton's own [source code](https://github.com/ProtonLumo/lumo-desktop/blob/master/src-tauri/tauri.conf.json). Without Proton's private key, nobody can make a file that passes, not even someone who broke into the download server.
+3. **Inspected.** Proton's package may contain only Lumo's own files (the app, its launcher entry and its icons), all owned by root, with nothing unusual. Anything else stops the update until a person looks at it.
+4. **Pinned.** The verified file's sha512 fingerprint is pinned in [`pkg/PKGBUILD`](pkg/PKGBUILD). When you install, `makepkg` refuses any download that doesn't match it byte for byte.
+
+### Updates
+
+The release watch checks Proton's official update feed every six hours. When Proton ships a new Lumo, it verifies the release as above and opens a clearly marked **🛡️ PROTON OFFICIAL RELEASE** pull request, impossible to confuse with a change from a person. Once it's reviewed and released, the cat in your bar lights up, you get one notification, and the card offers **Update**: one click, one password prompt.
 
 ## Security
 
-- No credentials, tokens or secrets live in this repo, and the workflows use only GitHub's built-in token.
-- The widget never downloads anything itself and never asks for root: installs run `pkg/install.sh` in a visible terminal, where `makepkg` and `pacman` do the work.
-- Your Proton sign-in happens in your own browser, handled by Proton's app. OmaLumo never sees it.
-- Pull requests that touch `pkg/` fail the **Verify package** check unless they come from the release watcher or the maintainer, and any change to Proton's key fails it outright.
+- **No secrets in this repo.** The workflows use only GitHub's built-in token.
+- **The widget never downloads anything and never asks for root.** Installs and updates run in a terminal you can see, where `makepkg` and `pacman` do the work.
+- **Your sign-in is Proton's.** It happens in your own browser, and OmaLumo never sees it.
+- **One person can change it.** Only the maintainer can push, tag or release, and pull requests are limited to the maintainer and the Proton release watcher. Everyone is welcome to open issues; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Found a problem? See [SECURITY.md](SECURITY.md).
+Details are in [SECURITY.md](SECURITY.md). Found a problem? Report it privately there.
+
+## Uninstall
+
+```bash
+sudo pacman -Rns omalumo-lumo
+omarchy plugin remove io.github.grichard99.omalumo
+```
+
+## Unofficial
+
+OmaLumo is a community plugin. It is not made, signed or supported by Proton. Lumo and Proton are trademarks of Proton AG. The app OmaLumo installs is Proton's own build, byte for byte.
 
 ## License
 
