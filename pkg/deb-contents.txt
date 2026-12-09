@@ -1,17 +1,17 @@
-drwxr-xr-x 0 usr
-drwxr-xr-x 0 usr/bin
--rwxr-xr-x 18224208 usr/bin/lumo-desktop
-drwxr-xr-x 0 usr/share
-drwxr-xr-x 0 usr/share/applications
--rw-r--r-- 219 usr/share/applications/lumo.desktop
-drwxr-xr-x 0 usr/share/icons
-drwxr-xr-x 0 usr/share/icons/hicolor
-drwxr-xr-x 0 usr/share/icons/hicolor/128x128
-drwxr-xr-x 0 usr/share/icons/hicolor/128x128/apps
--rw-r--r-- 15853 usr/share/icons/hicolor/128x128/apps/lumo-desktop.png
-drwxr-xr-x 0 usr/share/icons/hicolor/256x256@2
-drwxr-xr-x 0 usr/share/icons/hicolor/256x256@2/apps
--rw-r--r-- 48402 usr/share/icons/hicolor/256x256@2/apps/lumo-desktop.png
-drwxr-xr-x 0 usr/share/icons/hicolor/32x32
-drwxr-xr-x 0 usr/share/icons/hicolor/32x32/apps
--rw-r--r-- 2128 usr/share/icons/hicolor/32x32/apps/lumo-desktop.png
+drwxr-xr-x 0/0 0 usr
+drwxr-xr-x 0/0 0 usr/bin
+-rwxr-xr-x 0/0 18224208 usr/bin/lumo-desktop
+drwxr-xr-x 0/0 0 usr/share
+drwxr-xr-x 0/0 0 usr/share/applications
+-rw-r--r-- 0/0 219 usr/share/applications/lumo.desktop
+drwxr-xr-x 0/0 0 usr/share/icons
+drwxr-xr-x 0/0 0 usr/share/icons/hicolor
+drwxr-xr-x 0/0 0 usr/share/icons/hicolor/128x128
+drwxr-xr-x 0/0 0 usr/share/icons/hicolor/128x128/apps
+-rw-r--r-- 0/0 15853 usr/share/icons/hicolor/128x128/apps/lumo-desktop.png
+drwxr-xr-x 0/0 0 usr/share/icons/hicolor/256x256@2
+drwxr-xr-x 0/0 0 usr/share/icons/hicolor/256x256@2/apps
+-rw-r--r-- 0/0 48402 usr/share/icons/hicolor/256x256@2/apps/lumo-desktop.png
+drwxr-xr-x 0/0 0 usr/share/icons/hicolor/32x32
+drwxr-xr-x 0/0 0 usr/share/icons/hicolor/32x32/apps
+-rw-r--r-- 0/0 2128 usr/share/icons/hicolor/32x32/apps/lumo-desktop.png

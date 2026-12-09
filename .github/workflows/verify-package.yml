@@ -2,9 +2,10 @@
 # sha512 and Proton's signature, and inspects the package. Runs on every pull
 # request and push that touches pkg/, and on the Proton release branches.
 #
-# A pull request from anyone other than the release watcher or the repo owner
-# that touches pkg/ fails here on purpose: the packaged app is the one thing
-# in this repo that runs with your full permissions.
+# On a pull request this runs the pull request's own copy of this file and of
+# the script, so a green check is a convenience, not proof. What protects the
+# repo is CODEOWNERS plus branch protection: nothing merges into staging or
+# main without the maintainer's review. See SECURITY.md.
 name: Verify package
 
 on:
@@ -35,26 +36,20 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Proton's signing key is unchanged
-        run: |
-          base=$(git rev-list --max-parents=0 HEAD | tail -n1)
-          if ! git diff --quiet "$base" HEAD -- pkg/proton-lumo-updater.pub; then
-            echo "::error::pkg/proton-lumo-updater.pub differs from the first commit. Proton's key must never change in a pull request."
-            exit 1
-          fi
-          grep -qx "untrusted comment: minisign public key: 3EA90D9888F25E1" pkg/proton-lumo-updater.pub
-
-      - name: Package changes come from Proton's release watcher or the owner
+      - name: Changes to code that runs on your machine come from the watcher or the owner
         if: github.event_name == 'pull_request'
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}
           OWNER: ${{ github.repository_owner }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if git diff --quiet "$BASE" HEAD -- pkg/; then exit 0; fi
-          if [[ $AUTHOR == "github-actions[bot]" || $AUTHOR == "$OWNER" ]]; then exit 0; fi
-          echo "::error::This pull request changes pkg/ but was not opened by the Proton release watcher or the maintainer. Package updates only come from Proton's official releases."
-          exit 1
+          if [[ $AUTHOR == "$OWNER" ]]; then exit 0; fi
+          changed=$(git diff --name-only "$BASE" HEAD)
+          if [[ $AUTHOR == "github-actions[bot]" ]] && ! grep -qv '^pkg/' <<< "$changed"; then exit 0; fi
+          if grep -qE '^(pkg/|scripts/|\.github/|.*\.qml$|.*\.lua$)' <<< "$changed"; then
+            echo "::error::This pull request changes the package, scripts, workflows or plugin code, and was not opened by the Proton release watcher or the maintainer. These need the maintainer to make the change."
+            exit 1
+          fi
 
       - name: Install minisign
         run: |

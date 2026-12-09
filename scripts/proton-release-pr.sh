@@ -27,8 +27,8 @@ if [[ -n $unexpected ]]; then
   exit 1
 fi
 
-gh label create "$label" --color "6D4AFF" \
-  --description "Opened automatically: Proton published a new official Lumo release" 2>/dev/null || true
+# The label is made once by the maintainer (see RELEASING.md), so this job
+# needs no permission to edit labels.
 
 git switch -c "$branch"
 git add pkg/
@@ -64,8 +64,8 @@ cat > "$body" <<EOF
 
 - It was opened by **github-actions[bot]** from a branch named \`proton-release/lumo-$VERSION\`.
 - It carries the **\`$label\`** label.
-- It changes **only files in \`pkg/\`**, and never \`pkg/proton-lumo-updater.pub\`.
-- The **Verify package** check passes on it.
+- It changes **only files in \`pkg/\`**: never \`.github/\`, \`scripts/\` or \`pkg/proton-lumo-updater.pub\`.
+- The **Verify package** check passes on it (expected, but not proof alone: a fork can edit the check it runs).
 
 A pull request that claims to be a Proton release but fails any of these is **not** from Proton. Close it.
 

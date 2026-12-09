@@ -25,7 +25,6 @@ jobs:
     permissions:
       contents: write       # push the proton-release/* branch
       pull-requests: write  # open the pull request
-      issues: write         # create the proton-official-release label
       actions: write        # start the verify workflow on the new branch
     steps:
       - name: Check out staging

@@ -28,7 +28,7 @@ Panel {
 
   // Lumo's window app ids: the binary's class, and its desktop file name.
   readonly property var lumoAppIds: ["lumo-desktop", "lumo"]
-  readonly property string pluginDir: String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "").replace(/\/+$/, "")
+  readonly property string pluginDir: decodeURIComponent(String(Qt.resolvedUrl("."))).replace(/^file:\/\//, "").replace(/\/+$/, "")
   readonly property bool notificationsOn: setting("notifications", "on") !== "off"
   readonly property bool overlayOn: setting("windowMode", "overlay") !== "tiled"
   readonly property bool keybindOn: setting("keybind", "on") !== "off"
