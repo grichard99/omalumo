@@ -1,6 +1,7 @@
 {
   "title": "Lumo",
   "tooltip.open": "Lumo: click to open, right click for more",
+  "tooltip.open.keybind": "Lumo: click or Super + Shift + L to open and hide, right click for more",
   "tooltip.install": "Lumo is not installed: click to set it up",
   "status.notInstalled": "Not installed",
   "status.installing": "Installing…",
