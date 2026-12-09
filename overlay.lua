@@ -52,7 +52,8 @@ end
 -- One click on the bar icon:
 --   Lumo not running, or closed to its tray: start it; it opens on the overlay.
 --   On the overlay: slide the overlay in, or back out if it's showing.
---   Moved off the overlay onto a normal workspace: bring it forward.
+--   On a normal workspace: floating, put it back on the overlay; tiled,
+--   bring it forward, and on the next press tuck it back into the overlay.
 function _G.omalumo_toggle()
   local window = lumo_window()
   if not window then
@@ -65,7 +66,22 @@ function _G.omalumo_toggle()
     hl.dispatch(hl.dsp.workspace.toggle_special(NAME))
     return "toggle"
   end
-  hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+  -- Lumo is on a normal workspace. Floating there means it lost its way
+  -- back to the overlay: return it and show it. Tiled there (Super+T): the
+  -- first press brings it forward, the next tucks it back into the overlay.
+  local address = "address:" .. window.address
+  local active = hl.get_active_window()
+  local focused = active and active.address == window.address
+  if window.floating or focused then
+    local overlay = hl.get_workspace(SPECIAL)
+    local showing = overlay and overlay.visible
+    hl.dispatch(hl.dsp.window.move({ workspace = SPECIAL, window = address, follow = false }))
+    if window.floating and not showing then
+      hl.dispatch(hl.dsp.workspace.toggle_special(NAME))
+    end
+    return window.floating and "return" or "tuck"
+  end
+  hl.dispatch(hl.dsp.focus({ window = address }))
   return "focus"
 end
 
