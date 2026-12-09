@@ -299,7 +299,8 @@ Panel {
     bar: root.bar
     text: "\u{F011B}"
     active: root.updateReady
-    tooltipText: !root.installed ? strings.t("tooltip.install")
+    tooltipText: !root.installed
+      ? (root.keybindOn ? strings.t("tooltip.install.keybind") : strings.t("tooltip.install"))
       : root.keybindOn ? strings.t("tooltip.open.keybind") : strings.t("tooltip.open")
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) root.toggle()
