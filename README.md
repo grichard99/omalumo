@@ -8,6 +8,55 @@ OmaLumo puts Proton's [Lumo](https://lumo.proton.me) in your bar. Press **Super 
   <img src="docs/demo.gif" alt="Super + Shift + L slides Lumo down, a question gets answered, and Super + Shift + L slides it away" width="900">
 </p>
 
+## Why OmaLumo
+
+### Installs like it was always part of Omarchy
+
+OmaLumo is a native Omarchy plugin. One command adds it, a cat appears in your bar, and one click installs Proton's official Lumo app for you. No hunting for packages, no config files, no keybinds to write. Everything after that lives in the bar and the keyboard you already use.
+
+<p align="center">
+  <img src="docs/popup.png" alt="Lumo as a centered popup over the desktop, answering a question" width="720">
+</p>
+
+- **Smooth, native popup.** Lumo lives on its own Hyprland special workspace, the same trick as Omarchy's drop-down console, so it slides in already sized and centered, with no flicker and no window jumping around.
+- **Omarchy's keys just work.** Super + F takes Lumo full screen, Super + T turns it into a normal tile, exactly as for every other app.
+- **Feels like the rest of your desktop.** The bar icon and its settings card use your Omarchy theme and Omarchy's own plugin interface.
+- **Stays out of your way.** Anything else that opens while Lumo is showing, like the browser for signing in, opens on your normal workspace instead of being hidden with Lumo.
+- **Leaves your config alone.** OmaLumo never edits your Hyprland files. Its popup rule and shortcut exist only while the plugin runs, and go away the moment you disable or remove it.
+- **Kept up to date, safely.** New Lumo releases are verified against Proton's own signature before they reach you, then the card offers a one-click update (see [How it works](#how-it-works)).
+
+### Private AI from Proton
+
+Most AI assistants are built on collecting your conversations. [Lumo](https://proton.me/lumo) is made by Proton, the team behind Proton Mail and Proton VPN, and it works the other way around:
+
+- **No logs.** Proton keeps no record of what you ask or what Lumo answers. Once a reply is sent, the data is erased from Proton's servers.
+- **Zero-access encryption.** Your saved chats are encrypted so only you can read them. Not Proton, not anyone else.
+- **Never used for training.** Your conversations aren't used to train the models, and aren't shared with advertisers.
+- **Open source.** Lumo's apps are open source, so anyone can check these claims.
+- **European.** Proton is based in Switzerland, and Lumo is subject to GDPR. You can delete your data anytime.
+
+### A generous free tier
+
+Proton gives Lumo a generous free plan. A free Proton account gets you private AI chat with encrypted chat history, web search for up-to-date answers, and file uploads, with no credit card needed.
+
+[Lumo Plus](https://proton.me/lumo/pricing) raises the limits on messages, history, image generation and projects, if you ever want more. OmaLumo works the same with either.
+
+## Install in one command
+
+```bash
+omarchy plugin add https://github.com/grichard99/omalumo --enable
+```
+
+Then:
+
+1. **Press Super + Shift + L.** The OmaLumo card opens with an **Install Lumo** button.
+2. **Press Install Lumo.** A terminal opens, downloads Proton's official app, checks it, and asks for your password once.
+3. **Press Super + Shift + L again.** Lumo slides down. Sign in with your Proton account when it asks, and start typing.
+
+That's it. No config files to edit, no keys to bind.
+
+Already have `lumo-bin` from the AUR? OmaLumo works with it, and offers to switch you to its own package of the same app.
+
 ## Super + Shift + L
 
 That's the whole interface.
@@ -21,38 +70,6 @@ That's the whole interface.
 | Right click the cat | Your OmaLumo settings card (see [Settings](#settings)). |
 
 Lumo stays running in the background, so it appears instantly every time, and your conversation is still there when you come back. The shortcut follows Omarchy's own Super + Shift app keys, and if you already use Super + Shift + L for something else, OmaLumo leaves your binding alone.
-
-## Install in one command
-
-```bash
-omarchy plugin add https://github.com/grichard99/omalumo --enable
-```
-
-Then:
-
-1. **Press Super + Shift + L.** The OmaLumo card opens with an **Install Lumo** button.
-2. **Press Install Lumo.** A terminal opens, downloads Proton's official app, checks it, and asks for your password once.
-3. **Press Super + Shift + L again.** Lumo slides down. Start typing.
-
-That's it. No accounts to create first, no config files to edit, no keys to bind. Signing in to a Proton account is optional, and Lumo asks you in your browser if you want to.
-
-Already have `lumo-bin` from the AUR? OmaLumo works with it, and offers to switch you to its own package of the same app.
-
-## Why Lumo
-
-Most AI assistants are built on collecting your conversations. [Lumo](https://proton.me/lumo) is made by Proton, the team behind Proton Mail and Proton VPN, and it works the other way around:
-
-- **No logs.** Proton keeps no record of what you ask or what Lumo answers. Once a reply is sent, the data is erased from Proton's servers.
-- **Zero-access encryption.** If you sign in, your saved chats are encrypted so only you can read them. Not Proton, not anyone else.
-- **Never used for training.** Your conversations aren't used to train the models, and aren't shared with advertisers.
-- **Open source.** Lumo's apps are open source, so anyone can check these claims.
-- **European.** Proton is based in Switzerland, and Lumo is subject to GDPR. You can delete your data anytime.
-
-### Free to use
-
-Lumo has a free plan, and you can start chatting **without even creating an account**. Sign in with a free Proton account and you also get encrypted chat history, web search for up-to-date answers, and file uploads. No credit card needed.
-
-[Lumo Plus](https://proton.me/lumo/pricing) raises the limits on messages, history, image generation and projects, if you ever want more. OmaLumo works the same with either.
 
 ## Settings
 
@@ -68,18 +85,7 @@ Right click the cat in your bar to open the OmaLumo card. It shows Lumo's status
 | **Super + Shift + L** | The shortcut opens and hides Lumo. | The shortcut is removed. The cat still works. |
 | **Notifications** | One notification when a Lumo update is ready. | No notifications. |
 
-Changes apply immediately. No restart, no config file. The card uses your Omarchy theme, and the **Full screen** and **Tile or popup** buttons appear while Lumo is open.
-
-## Built for Omarchy
-
-<p align="center">
-  <img src="docs/popup.png" alt="Lumo as a centered popup over the desktop, answering a question" width="720">
-</p>
-
-- **A real popup, not a window that jumps around.** Lumo lives on its own Hyprland special workspace, the same trick as Omarchy's drop-down console, so it slides in already sized and centered, with no flicker.
-- **Omarchy's keys just work.** Super + F and Super + T behave exactly as they do for every other app.
-- **Stays out of your way.** Anything else that opens while Lumo is showing, like the browser for signing in, opens on your normal workspace instead of being hidden with Lumo.
-- **Leaves your config alone.** OmaLumo never edits your Hyprland files. Its popup rule and shortcut exist only while the plugin runs, and go away the moment you disable or remove it.
+Changes apply immediately. No restart, no config file. The **Full screen** and **Tile or popup** buttons appear while Lumo is open.
 
 ## How it works
 
