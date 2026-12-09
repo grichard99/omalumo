@@ -128,6 +128,36 @@ sudo pacman -Rns omalumo-lumo
 omarchy plugin remove io.github.grichard99.omalumo
 ```
 
+## More Proton for Omarchy
+
+OmaProton VPN and OmaLumo are a set: Proton's privacy apps, built into Omarchy's bar the way Omarchy's own tools are. Same idea in both: Proton's official software, a native plugin, and nothing to configure by hand.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://github.com/grichard99/omaproton-vpn"><img src="https://raw.githubusercontent.com/grichard99/omaproton-vpn/main/preview.png" alt="OmaProton VPN: a live world map and one click to connect"></a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://github.com/grichard99/omalumo"><img src="https://raw.githubusercontent.com/grichard99/omalumo/main/preview.png" alt="OmaLumo: Proton's Lumo AI as a popup over the desktop"></a>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      **[OmaProton VPN](https://github.com/grichard99/omaproton-vpn)**<br>
+      Proton VPN in your bar: a live world map, one click to connect, Kill Switch and NetShield, no terminal.
+    </td>
+    <td valign="top">
+      **[OmaLumo](https://github.com/grichard99/omalumo)** (you are here)<br>
+      Proton's private Lumo AI, one keystroke away: Super + Shift + L slides it in and out.
+    </td>
+  </tr>
+</table>
+
+```bash
+omarchy plugin add https://github.com/grichard99/omaproton-vpn --enable
+omarchy plugin add https://github.com/grichard99/omalumo --enable
+```
+
 ## Unofficial
 
 OmaLumo is a community plugin. It is not made, signed or supported by Proton. Lumo and Proton are trademarks of Proton AG. The app OmaLumo installs is Proton's own build, byte for byte.
