@@ -9,11 +9,10 @@ A Lumo icon in your bar. Click it and Lumo slides down over your screen; click a
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/grichard99/omalumo
-omarchy bar put io.github.grichard99.omalumo --section right
+omarchy plugin add https://github.com/grichard99/omalumo --enable
 ```
 
-Then click the cat in your bar and press **Install Lumo**. A terminal opens, builds the package from `pkg/PKGBUILD`, and pacman asks for your password. Sign in to Lumo with your Proton account in your browser when it asks.
+A cat appears in your bar. Click it (or press **Super + Shift + L**) and press **Install Lumo**. A terminal opens, builds the package from `pkg/PKGBUILD`, and pacman asks for your password. Sign in to Lumo with your Proton account in your browser when it asks.
 
 Already have `lumo-bin` from the AUR? OmaLumo works with it, and offers to switch you to its own package of the same app.
 
