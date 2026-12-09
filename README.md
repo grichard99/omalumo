@@ -87,7 +87,7 @@ OmaLumo doesn't host, rebuild or modify Lumo. It installs **Proton's official Lu
 
 ```mermaid
 flowchart LR
-    P["Proton publishes<br/>Lumo X.Y.Z"] --> W["OmaLumo release watch<br/>(GitHub Action, every 6 hours)"]
+    P["Proton publishes<br/>Lumo X.Y.Z"] --> W["OmaLumo release watch<br/>(GitHub Action, every 12 hours)"]
     W --> S{"Proton's signature<br/>checked with minisign"}
     S -- "valid" --> I{"Package inspected:<br/>only Lumo's own files"}
     S -- "invalid" --> X["Rejected"]
@@ -104,7 +104,7 @@ flowchart LR
 
 ### Updates
 
-The release watch checks Proton's official update feed every six hours. When Proton ships a new Lumo, it verifies the release as above and opens a clearly marked **🛡️ PROTON OFFICIAL RELEASE** pull request, impossible to confuse with a change from a person. Once it's reviewed and released, the cat in your bar lights up, you get one notification, and the card offers **Update**: one click, one password prompt.
+The release watch checks Proton's official update feed every 12 hours, at 00:23 and 12:23 UTC. When Proton ships a new Lumo, it verifies the release as above and opens a clearly marked **🛡️ PROTON OFFICIAL RELEASE** pull request, impossible to confuse with a change from a person. Once it's reviewed and released, the cat in your bar lights up, you get one notification, and the card offers **Update**: one click, one password prompt.
 
 ## Security
 

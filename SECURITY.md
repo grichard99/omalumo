@@ -36,7 +36,7 @@ Bugs in Lumo itself belong to Proton: https://github.com/ProtonLumo/lumo-desktop
 
 ## The release pipeline
 
-The **Proton release watch** workflow runs on GitHub every six hours with the
+The **Proton release watch** workflow runs on GitHub every 12 hours with the
 built-in `GITHUB_TOKEN` and no stored secrets. Every value it reads from
 Proton's manifest is checked against a strict pattern, downloads are HTTPS
 only with size and time limits, and nothing downloaded is executed. It can
