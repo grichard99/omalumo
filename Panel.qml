@@ -227,11 +227,12 @@ Panel {
 
   Timer { id: bindDelay; interval: 800; onTriggered: root.applyKeybind() }
 
-  // Disabling or removing the plugin takes its shortcut and popup rule out
-  // of Hyprland, so nothing of OmaLumo is left behind.
+  // Disabling or removing the plugin takes its listener, shortcut and popup
+  // rule out of Hyprland and puts the overlay away, so nothing of OmaLumo is
+  // left behind acting on windows.
   Component.onDestruction: {
     Util.execArgv(["hyprctl", "eval",
-      "if _G.omalumo_unbind then _G.omalumo_unbind() end if _G.omalumo_off then _G.omalumo_off() end"])
+      "if _G.omalumo_shutdown then _G.omalumo_shutdown() end"])
   }
 
   FileView {

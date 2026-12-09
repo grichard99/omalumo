@@ -93,12 +93,10 @@ local function evict(window)
   hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
 end
 
--- Registered once per Hyprland config load (a reload clears it with
--- everything else). The version lets a newer OmaLumo replace the handler
--- the next time the config reloads.
-if _G.omalumo_listening ~= 2 then
-  _G.omalumo_listening = 2
-  hl.on("window.open", function(window)
+-- Registered once while the plugin runs, and removed by omalumo_shutdown()
+-- when the plugin is disabled or removed (a config reload also clears it).
+if not _G.omalumo_listener then
+  _G.omalumo_listener = hl.on("window.open", function(window)
     if not window then
       return
     end
@@ -119,6 +117,26 @@ if _G.omalumo_listening ~= 2 then
       evict(window)
     end
   end)
+end
+
+-- The plugin was disabled or removed: take everything OmaLumo added back out
+-- of Hyprland. The listener is removed, a pending launch is forgotten, the
+-- shortcut and popup rule go, and the overlay is put away if it's showing,
+-- so nothing of OmaLumo acts on windows afterwards.
+function _G.omalumo_shutdown()
+  if _G.omalumo_listener then
+    _G.omalumo_listener:remove()
+    _G.omalumo_listener = nil
+  end
+  _G.omalumo_launching = false
+  if _G.omalumo_unbind then
+    _G.omalumo_unbind()
+  end
+  _G.omalumo_off()
+  local overlay = hl.get_workspace(SPECIAL)
+  if overlay and overlay.visible then
+    hl.dispatch(hl.dsp.workspace.toggle_special(NAME))
+  end
 end
 
 -- Super+Shift+L does what clicking the bar icon does, the way Super+Shift
