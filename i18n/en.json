@@ -17,5 +17,7 @@
   "note.official": "Proton's official app, unmodified. Downloaded from Proton and checked against the fingerprint OmaLumo pins after verifying Proton's signature.",
   "note.aur": "OmaLumo installs Proton's app from Proton directly. Switching replaces lumo-bin with the same app, verified by OmaLumo.",
   "notify.update.title": "Lumo %1 is ready",
-  "notify.update.body": "Proton released a new Lumo. Right click the Lumo icon to update."
+  "notify.update.body": "Proton released a new Lumo. Right click the Lumo icon to update.",
+  "action.fullscreen": "Full screen",
+  "action.tile": "Tile or popup"
 }

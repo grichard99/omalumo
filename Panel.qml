@@ -29,6 +29,7 @@ Panel {
   readonly property var lumoAppIds: ["lumo-desktop", "lumo"]
   readonly property string pluginDir: String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "").replace(/\/+$/, "")
   readonly property bool notificationsOn: setting("notifications", "on") !== "off"
+  readonly property bool overlayOn: setting("windowMode", "overlay") !== "tiled"
 
   // What pacman has: our package, or the AUR's repack of the same app.
   property bool probed: false
@@ -100,8 +101,61 @@ Panel {
       return
     }
     // Lumo runs one copy: launching again while it sits in the tray brings
-    // its window back.
-    Util.execArgv(["uwsm-app", "--", "gtk-launch", "lumo.desktop"])
+    // its window back. The window rule goes in first, so the window maps
+    // straight into place instead of tiling and jumping.
+    Util.execArgv(["bash", "-c",
+      'hyprctl eval "$1" >/dev/null 2>&1; exec uwsm-app -- gtk-launch lumo.desktop',
+      "omalumo-open", windowRuleLua()])
+  }
+
+  // The overlay: a floating, pinned window centered on screen, so
+  // Lumo drops over whatever you're doing and follows you between
+  // workspaces. Added at runtime through Hyprland's Lua, never written to
+  // the user's config. The rule lives in a Lua global, so it is created once
+  // per Hyprland config load: a reload wipes both together, and the next
+  // open adds it again. Every value spliced in below is a number computed
+  // here, never text from outside.
+  function windowRuleLua() {
+    if (!overlayOn)
+      return "if _G.omalumo_overlay then _G.omalumo_overlay:set_enabled(false) end _G.omalumo_overlay_key = nil"
+
+    // Centered in the space the bar leaves: shifted half the bar's thickness
+    // away from whichever edge it's on.
+    var pos = root.bar && root.bar.position ? String(root.bar.position) : "top"
+    var barWindow = button.QsWindow.window
+    var thick = Math.round(barWindow ? (pos === "left" || pos === "right" ? barWindow.width : barWindow.height) : 26)
+    // Lumo draws its GTK title bar above the area it reports to Hyprland,
+    // so its visible top sits this far above the position Hyprland gives it.
+    var titleBar = 32
+    var dx = pos === "left" ? Math.round(thick / 2) : pos === "right" ? -Math.round(thick / 2) : 0
+    var dy = Math.round(titleBar / 2) + (pos === "top" ? Math.round(thick / 2) : pos === "bottom" ? -Math.round(thick / 2) : 0)
+    var x = "(monitor_w*0.5-window_w*0.5+(" + dx + "))"
+    var y = "(monitor_h*0.5-window_h*0.5+(" + dy + "))"
+    var w = "(monitor_w*0.55)", h = "(monitor_h*0.72)"
+    var key = [x, y, w, h].join("|")
+    // Created once per Hyprland config load, and again when the geometry
+    // changes (a new OmaLumo version, or the bar moved).
+    return "local k = \"" + key + "\" "
+         + "if _G.omalumo_overlay_key ~= k or not (_G.omalumo_overlay and _G.omalumo_overlay:is_enabled()) then "
+         + "if _G.omalumo_overlay then _G.omalumo_overlay:set_enabled(false) end "
+         + "_G.omalumo_overlay = hl.window_rule({ match = { class = \"^lumo-desktop$\" }, "
+         + "float = true, pin = true, size = { \"" + w + "\", \"" + h + "\" }, "
+         + "move = { \"" + x + "\", \"" + y + "\" } }) "
+         + "_G.omalumo_overlay_key = k end"
+  }
+
+  onOverlayOnChanged: Util.execArgv(["hyprctl", "eval", windowRuleLua()])
+
+  // The card's window buttons, aimed at Lumo's window by class so they work
+  // whatever has focus. Fixed strings only.
+  function windowAction(kind) {
+    var target = 'window = "class:^lumo-desktop$"'
+    var dispatch = kind === "fullscreen"
+      ? 'hl.dsp.window.fullscreen({ mode = "fullscreen", ' + target + ' })'
+      : 'hl.dsp.window.float({ action = "toggle", ' + target + ' })'
+    root.close()
+    Util.execArgv(["hyprctl", "dispatch", dispatch])
+    if (lumoWindow) lumoWindow.activate()
   }
 
   function runInstall() {
@@ -278,6 +332,35 @@ Panel {
           iconText: "\u{F03CC}"
           text: strings.t("action.open")
           onClicked: { root.close(); root.openLumo() }
+        }
+
+        // Once Lumo is on screen: make it full screen, or swap between the
+        // popup and a normal tile. Super+F and Super+T do the same.
+        Row {
+          id: windowRow
+          width: parent.width
+          spacing: Style.space(8)
+          visible: root.lumoOpen
+
+          Button {
+            width: (windowRow.width - windowRow.spacing) / 2
+            bordered: true
+            focusable: true
+            iconText: "\u{F0293}"
+            text: strings.t("action.fullscreen")
+            tooltipText: "Super + F"
+            onClicked: root.windowAction("fullscreen")
+          }
+
+          Button {
+            width: (windowRow.width - windowRow.spacing) / 2
+            bordered: true
+            focusable: true
+            iconText: "\u{F0BCC}"
+            text: strings.t("action.tile")
+            tooltipText: "Super + T"
+            onClicked: root.windowAction("tile")
+          }
         }
 
         Text {
