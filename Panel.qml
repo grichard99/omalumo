@@ -221,7 +221,18 @@ Panel {
 
   onUpdateReadyChanged: if (updateReady) notifyUpdateReady()
   onOpenedChanged: if (opened) probe()
-  Component.onCompleted: { probe(); applyKeybind() }
+  // Startup waits a moment before binding, so the cleanup below from a
+  // previous copy of this widget (a plugin reload) always runs first.
+  Component.onCompleted: { probe(); bindDelay.start() }
+
+  Timer { id: bindDelay; interval: 800; onTriggered: root.applyKeybind() }
+
+  // Disabling or removing the plugin takes its shortcut and popup rule out
+  // of Hyprland, so nothing of OmaLumo is left behind.
+  Component.onDestruction: {
+    Util.execArgv(["hyprctl", "eval",
+      "if _G.omalumo_unbind then _G.omalumo_unbind() end if _G.omalumo_off then _G.omalumo_off() end"])
+  }
 
   FileView {
     id: pkgbuildFile
