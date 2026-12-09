@@ -1,0 +1,8 @@
+*.swp
+*~
+.DS_Store
+# makepkg leftovers if someone builds inside pkg/ by hand
+pkg/src/
+pkg/pkg/
+pkg/*.deb
+pkg/*.pkg.tar.*

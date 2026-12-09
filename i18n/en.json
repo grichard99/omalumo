@@ -1,0 +1,21 @@
+{
+  "title": "Lumo",
+  "tooltip.open": "Lumo: click to open, right click for more",
+  "tooltip.install": "Lumo is not installed: click to set it up",
+  "status.notInstalled": "Not installed",
+  "status.installing": "Installing…",
+  "status.checking": "Checking…",
+  "status.installed": "Version %1",
+  "status.running": "Open · version %1",
+  "status.update": "Update ready: %1 → %2",
+  "status.aur": "Installed from the AUR (lumo-bin %1)",
+  "action.open": "Open Lumo",
+  "action.hide": "Hide Lumo",
+  "action.install": "Install Lumo",
+  "action.update": "Update to %1",
+  "action.switch": "Switch to OmaLumo's package",
+  "note.official": "Proton's official app, unmodified. Downloaded from Proton and checked against the fingerprint OmaLumo pins after verifying Proton's signature.",
+  "note.aur": "OmaLumo installs Proton's app from Proton directly. Switching replaces lumo-bin with the same app, verified by OmaLumo.",
+  "notify.update.title": "Lumo %1 is ready",
+  "notify.update.body": "Proton released a new Lumo. Right click the Lumo icon to update."
+}

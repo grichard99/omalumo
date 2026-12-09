@@ -1,0 +1,65 @@
+# Verifies what pkg/ pins: downloads that .deb from Proton, checks the pinned
+# sha512 and Proton's signature, and inspects the package. Runs on every pull
+# request and push that touches pkg/, and on the Proton release branches.
+#
+# A pull request from anyone other than the release watcher or the repo owner
+# that touches pkg/ fails here on purpose: the packaged app is the one thing
+# in this repo that runs with your full permissions.
+name: Verify package
+
+on:
+  pull_request:
+    paths:
+      - "pkg/**"
+      - "scripts/proton-release*.sh"
+      - ".github/workflows/**"
+  push:
+    branches: [main, staging]
+    paths:
+      - "pkg/**"
+      - "scripts/proton-release*.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Proton's signing key is unchanged
+        run: |
+          base=$(git rev-list --max-parents=0 HEAD | tail -n1)
+          if ! git diff --quiet "$base" HEAD -- pkg/proton-lumo-updater.pub; then
+            echo "::error::pkg/proton-lumo-updater.pub differs from the first commit. Proton's key must never change in a pull request."
+            exit 1
+          fi
+          grep -qx "untrusted comment: minisign public key: 3EA90D9888F25E1" pkg/proton-lumo-updater.pub
+
+      - name: Package changes come from Proton's release watcher or the owner
+        if: github.event_name == 'pull_request'
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OWNER: ${{ github.repository_owner }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- pkg/; then exit 0; fi
+          if [[ $AUTHOR == "github-actions[bot]" || $AUTHOR == "$OWNER" ]]; then exit 0; fi
+          echo "::error::This pull request changes pkg/ but was not opened by the Proton release watcher or the maintainer. Package updates only come from Proton's official releases."
+          exit 1
+
+      - name: Install minisign
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends minisign
+
+      - name: Verify the pinned Proton package
+        run: bash scripts/proton-release.sh verify

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.grichard99.omalumo",
+  "name": "OmaLumo",
+  "version": "0.1.0",
+  "author": "grichard99",
+  "license": "MIT",
+  "description": "Proton's Lumo AI, built for Omarchy. One click in the bar opens Lumo; the plugin installs and updates Proton's official, signature-verified app for you.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "OmaLumo",
+    "description": "Click to open or hide Lumo, Proton's private AI. Right click for status, install and updates.",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "notifications": "on"
+    },
+    "schema": [
+      {
+        "key": "notifications",
+        "type": "enum",
+        "label": "Desktop notifications",
+        "options": [
+          { "value": "on", "label": "On" },
+          { "value": "off", "label": "Off" }
+        ],
+        "defaultValue": "on"
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+# Watches Proton's official Lumo update server. When Proton publishes a new
+# Linux release, this verifies Proton's signature on the .deb, updates pkg/,
+# and opens a clearly labelled "PROTON OFFICIAL RELEASE" pull request into
+# staging. Nothing merges by itself: a maintainer reviews and merges.
+#
+# Uses only the built-in GITHUB_TOKEN. No secrets are stored in this repo.
+name: Proton release watch
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: proton-release-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Check Proton for a new Lumo release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write       # push the proton-release/* branch
+      pull-requests: write  # open the pull request
+      issues: write         # create the proton-official-release label
+      actions: write        # start the verify workflow on the new branch
+    steps:
+      - name: Check out staging
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: staging
+
+      - name: Install minisign
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends minisign
+          minisign -v
+
+      - name: Read Proton's official update manifest
+        id: check
+        run: bash scripts/proton-release.sh check
+
+      - name: Open the Proton release pull request
+        if: steps.check.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+          PREVIOUS: ${{ steps.check.outputs.previous }}
+          PUB_DATE: ${{ steps.check.outputs.pub_date }}
+          SHA512: ${{ steps.check.outputs.sha512 }}
+          MIN_SUPPORTED: ${{ steps.check.outputs.min_supported }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash scripts/proton-release-pr.sh

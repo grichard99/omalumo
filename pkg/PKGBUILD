@@ -1,0 +1,31 @@
+# OmaLumo: Proton's official Lumo desktop app, unmodified, packaged for Arch.
+#
+# The .deb is downloaded straight from Proton (lumo.protondownload.com) and is
+# never rehosted here. Its sha512 is pinned below and only changes through a
+# "Proton official release" pull request, which first verifies Proton's own
+# signature on the file (Lumo_amd64.deb.minisig, against the key in
+# proton-lumo-updater.pub). See pkg/README.md.
+#
+# Do not edit pkgver or sha512sums by hand: run scripts/proton-release.sh check.
+
+pkgname=omalumo-lumo
+pkgver=0.5.11
+pkgrel=1
+pkgdesc="Proton's official Lumo desktop app, unmodified, installed by OmaLumo"
+arch=('x86_64')
+url="https://github.com/grichard99/omalumo"
+license=('GPL-3.0-only')
+options=('!debug' '!strip')
+depends=('gtk3' 'gdk-pixbuf2' 'cairo' 'glib2' 'dbus' 'webkit2gtk-4.1' 'libsoup3'
+         'gcc-libs' 'glibc' 'libayatana-appindicator' 'hicolor-icon-theme')
+optdepends=('gnome-keyring: store connector tokens in the system keyring'
+            'kwallet: store connector tokens in the system keyring (KDE)')
+provides=("lumo=${pkgver}")
+conflicts=('lumo' 'lumo-bin')
+source=("Lumo_${pkgver}_amd64.deb::https://lumo.protondownload.com/linux/${pkgver}/Lumo_${pkgver}_amd64.deb")
+noextract=("Lumo_${pkgver}_amd64.deb")
+sha512sums=('ff938727a18e267f7a772683a0b453dc150feced7c168b596654a68af5a9f35224f391e3af24726fbe707875f4a88d0b2418b852356c4718357bc530040132ae')
+
+package() {
+  bsdtar -xOf "Lumo_${pkgver}_amd64.deb" data.tar.gz | bsdtar -xf - -C "${pkgdir}"
+}
