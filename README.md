@@ -21,7 +21,7 @@ Already have `lumo-bin` from the AUR? OmaLumo works with it, and offers to switc
 
 | Do | What happens |
 | --- | --- |
-| Left click | Opens Lumo as a popup in the middle of the screen, pinned so it follows you between workspaces. If Lumo already has focus, hides it (Lumo keeps running in its tray). |
+| Left click | Opens Lumo as a popup in the middle of the screen. If Lumo already has focus, hides it (Lumo keeps running in its tray). |
 | Right click | The OmaLumo card: version, install, update, and once Lumo is open, **Full screen** and **Tile or popup**. |
 | Super + F / Super + T | Omarchy's own keys work on the popup too: full screen, or swap to a normal tile and back. |
 | Keybind | `omarchy-shell io.github.grichard99.omalumo lumo` shows or hides Lumo. Bind it in `~/.config/hypr/bindings.conf`. |

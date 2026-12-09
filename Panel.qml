@@ -117,9 +117,9 @@ Panel {
       "omalumo-open", windowRuleLua()])
   }
 
-  // The overlay: a floating, pinned window centered on screen, so
-  // Lumo drops over whatever you're doing and follows you between
-  // workspaces. Added at runtime through Hyprland's Lua, never written to
+  // The overlay: a floating window centered on screen, so Lumo drops over
+  // whatever you're doing. Not pinned: Hyprland won't make a pinned window
+  // full screen, and Super+F should work on the popup directly. Added at runtime through Hyprland's Lua, never written to
   // the user's config. The rule lives in a Lua global, so it is created once
   // per Hyprland config load: a reload wipes both together, and the next
   // open adds it again. Every value spliced in below is a number computed
@@ -141,14 +141,14 @@ Panel {
     var x = "(monitor_w*0.5-window_w*0.5+(" + dx + "))"
     var y = "(monitor_h*0.5-window_h*0.5+(" + dy + "))"
     var w = "(monitor_w*0.55)", h = "(monitor_h*0.72)"
-    var key = [x, y, w, h].join("|")
+    var key = ["v2", x, y, w, h].join("|")
     // Created once per Hyprland config load, and again when the geometry
     // changes (a new OmaLumo version, or the bar moved).
     return "local k = \"" + key + "\" "
          + "if _G.omalumo_overlay_key ~= k or not (_G.omalumo_overlay and _G.omalumo_overlay:is_enabled()) then "
          + "if _G.omalumo_overlay then _G.omalumo_overlay:set_enabled(false) end "
          + "_G.omalumo_overlay = hl.window_rule({ match = { class = \"^lumo-desktop$\" }, "
-         + "float = true, pin = true, size = { \"" + w + "\", \"" + h + "\" }, "
+         + "float = true, size = { \"" + w + "\", \"" + h + "\" }, "
          + "move = { \"" + x + "\", \"" + y + "\" } }) "
          + "_G.omalumo_overlay_key = k end"
   }
