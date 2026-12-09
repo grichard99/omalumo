@@ -26,7 +26,8 @@ Bugs in Lumo itself belong to Proton: https://github.com/ProtonLumo/lumo-desktop
   that terminal, by `makepkg`.
 - Loads `overlay.lua` into Hyprland at runtime with `hyprctl eval`: one window
   rule (Lumo floats, centered, on its own special workspace) and one
-  listener that shows that workspace when Lumo starts from a click. It never
+  listener that shows that workspace when Lumo starts from a click, plus the
+  Super+Shift+L binding (only if that key is free). It never
   edits your Hyprland config files, and a config reload removes it.
 - Writes one file of its own: `~/.local/state/omalumo/notified-version`,
   so an update notification shows once.

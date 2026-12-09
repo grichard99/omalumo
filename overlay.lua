@@ -84,3 +84,30 @@ if not _G.omalumo_listening then
     end
   end)
 end
+
+-- Super+Shift+L does what clicking the bar icon does, the way Super+Shift
+-- plus a letter opens Omarchy's other apps. Added once per config load, and
+-- only when nothing else already uses the key (`taken` comes from Panel.qml
+-- reading `hyprctl binds`), so a user's own binding always wins.
+local KEYS = "SUPER + SHIFT + L"
+
+function _G.omalumo_bind(taken)
+  if _G.omalumo_bound or taken then
+    return
+  end
+  _G.omalumo_bound = true
+  local command = "omarchy-shell -q io.github.grichard99.omalumo lumo"
+  if o and o.bind then
+    o.bind(KEYS, "Lumo", command)
+  else
+    hl.bind(KEYS, hl.dsp.exec_cmd(command), { description = "Lumo" })
+  end
+end
+
+-- The keybind setting turned off: remove the binding, but only ours.
+function _G.omalumo_unbind()
+  if _G.omalumo_bound then
+    hl.unbind(KEYS)
+    _G.omalumo_bound = false
+  end
+end

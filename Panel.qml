@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
@@ -30,6 +31,7 @@ Panel {
   readonly property string pluginDir: String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "").replace(/\/+$/, "")
   readonly property bool notificationsOn: setting("notifications", "on") !== "off"
   readonly property bool overlayOn: setting("windowMode", "overlay") !== "tiled"
+  readonly property bool keybindOn: setting("keybind", "on") !== "off"
 
   // What pacman has: our package, or the AUR's repack of the same app.
   property bool probed: false
@@ -147,6 +149,30 @@ Panel {
 
   onOverlayOnChanged: if (!overlayOn) runOverlay("_G.omalumo_off()")
 
+  // Super+Shift+L, unless something else already has it. Applied when the
+  // plugin loads and again after every Hyprland config reload, which clears
+  // everything added at runtime (themes and toggles reload it).
+  function applyKeybind() {
+    if (!keybindOn) {
+      runOverlay("_G.omalumo_unbind()")
+      return
+    }
+    Util.execArgv(["bash", "-c",
+      'taken=false; hyprctl binds -j | jq -e "$2" >/dev/null && taken=true; '
+      + 'hyprctl eval "do\n$(cat "$1")\nend" >/dev/null && hyprctl eval "_G.omalumo_bind($taken)" >/dev/null',
+      "omalumo-keybind", pluginDir + "/overlay.lua",
+      'any(.[]; .modmask == 65 and (.key | ascii_downcase) == "l")'])
+  }
+
+  onKeybindOnChanged: applyKeybind()
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event && String(event.name) === "configreloaded") root.applyKeybind()
+    }
+  }
+
   // The card's window buttons, aimed at Lumo's window by class so they work
   // whatever has focus. Fixed strings only.
   function windowAction(kind) {
@@ -190,7 +216,7 @@ Panel {
 
   onUpdateReadyChanged: if (updateReady) notifyUpdateReady()
   onOpenedChanged: if (opened) probe()
-  Component.onCompleted: probe()
+  Component.onCompleted: { probe(); applyKeybind() }
 
   FileView {
     id: pkgbuildFile

@@ -20,7 +20,8 @@
     "defaultSection": "right",
     "defaults": {
       "notifications": "on",
-      "windowMode": "overlay"
+      "windowMode": "overlay",
+      "keybind": "on"
     },
     "schema": [
       {
@@ -38,6 +39,23 @@
           }
         ],
         "defaultValue": "overlay"
+      },
+      {
+        "key": "keybind",
+        "type": "enum",
+        "label": "Super + Shift + L opens Lumo",
+        "options": [
+          {
+            "value": "on",
+            "label": "On"
+          },
+          {
+            "value": "off",
+            "label": "Off"
+          }
+        ],
+        "defaultValue": "on",
+        "description": "Skipped automatically if you already use that key for something else."
       },
       {
         "key": "notifications",

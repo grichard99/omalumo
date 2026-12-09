@@ -24,7 +24,7 @@ Already have `lumo-bin` from the AUR? OmaLumo works with it, and offers to switc
 | Left click | Slides Lumo down over your screen, centered, with everything behind it dimmed, like Omarchy's Quake console. Click again to slide it away. It stays ready in the background, so it comes back instantly. |
 | Right click | The OmaLumo card: version, install, update, and once Lumo is open, **Full screen** and **Tile or popup**. |
 | Super + F / Super + T | Omarchy's own keys work on the popup too: full screen, or swap to a normal tile and back. |
-| Keybind | `omarchy-shell io.github.grichard99.omalumo lumo` shows or hides Lumo. Bind it in `~/.config/hypr/bindings.conf`. |
+| Super + Shift + L | Same as left click, in the style of Omarchy's other Super + Shift app keys. Skipped if you already use that key, and can be turned off in the widget's settings. |
 
 Prefer Lumo as a normal tiled window? Set **Open Lumo as** to **Normal window** in the widget's settings. The popup is a Hyprland special workspace of Lumo's own (`overlay.lua`), loaded into Hyprland while the plugin runs; it never edits your Hyprland config. Closing Lumo with its × sends it to its tray as usual, and the next click brings it back onto the overlay.
 
