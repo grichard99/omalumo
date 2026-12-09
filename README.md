@@ -25,7 +25,7 @@ Already have `lumo-bin` from the AUR? OmaLumo works with it, and offers to switc
 | Super + F / Super + T | Omarchy's own keys work on the popup too: full screen, or swap to a normal tile and back. |
 | Super + Shift + L | Same as left click, in the style of Omarchy's other Super + Shift app keys. Skipped if you already use that key. Turn it off in the right-click card. |
 
-Prefer Lumo as a normal tiled window? Turn off **Open as a popup** in the right-click card. The popup is a Hyprland special workspace of Lumo's own (`overlay.lua`), loaded into Hyprland while the plugin runs; it never edits your Hyprland config. Closing Lumo with its × sends it to its tray as usual, and the next click brings it back onto the overlay.
+Prefer Lumo as a normal tiled window? Turn off **Open as a popup** in the right-click card. The popup is a Hyprland special workspace of Lumo's own (`overlay.lua`), loaded into Hyprland while the plugin runs; it never edits your Hyprland config. Closing Lumo with its × sends it to its tray as usual, and the next click brings it back onto the overlay. Anything else that opens while Lumo is showing, like the browser for signing in, goes to your normal workspace instead of riding along with Lumo.
 
 When a new Lumo release lands in OmaLumo, the icon lights up, you get one notification, and the card offers **Update**. Notifications can be turned off in the right-click card.
 

@@ -69,18 +69,54 @@ function _G.omalumo_toggle()
   return "focus"
 end
 
--- A window ruled onto a special workspace maps there without showing it, so
--- the overlay is opened once Lumo's window arrives from a click. Registered
--- once per Hyprland config load.
-if not _G.omalumo_listening then
-  _G.omalumo_listening = true
+-- Lumo's overlay holds Lumo and nothing else. While it's showing, it is the
+-- focused workspace, so any other app that opens then lands on it too: the
+-- browser Lumo opens to sign in, a file picker's app, anything launched from
+-- a keybind. Such a window is moved to the normal workspace underneath and
+-- the overlay slides away, so the new window is in front and doesn't vanish
+-- with Lumo on the next toggle.
+local function evict(window)
+  local monitor = window.monitor or hl.get_active_monitor()
+  local target = monitor and monitor.active_workspace
+  if not target then
+    return
+  end
+  hl.dispatch(hl.dsp.window.move({
+    workspace = tostring(target.id),
+    window = "address:" .. window.address,
+    follow = false,
+  }))
+  local overlay = hl.get_workspace(SPECIAL)
+  if overlay and overlay.visible then
+    hl.dispatch(hl.dsp.workspace.toggle_special(NAME))
+  end
+  hl.dispatch(hl.dsp.focus({ window = "address:" .. window.address }))
+end
+
+-- Registered once per Hyprland config load (a reload clears it with
+-- everything else). The version lets a newer OmaLumo replace the handler
+-- the next time the config reloads.
+if _G.omalumo_listening ~= 2 then
+  _G.omalumo_listening = 2
   hl.on("window.open", function(window)
-    if _G.omalumo_launching and window and window.class == CLASS then
-      _G.omalumo_launching = false
-      local workspace = hl.get_workspace(SPECIAL)
-      if not (workspace and workspace.visible) then
-        hl.dispatch(hl.dsp.workspace.toggle_special(NAME))
+    if not window then
+      return
+    end
+    if window.class == CLASS then
+      -- A window ruled onto a special workspace maps there without showing
+      -- it, so the overlay opens once Lumo's window arrives from a click.
+      if _G.omalumo_launching then
+        _G.omalumo_launching = false
+        local overlay = hl.get_workspace(SPECIAL)
+        if not (overlay and overlay.visible) then
+          hl.dispatch(hl.dsp.workspace.toggle_special(NAME))
+        end
       end
+      return
+    end
+    local workspace = window.workspace
+    if workspace and workspace.name == SPECIAL then
+      evict(window)
     end
   end)
 end
