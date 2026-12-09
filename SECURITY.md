@@ -29,8 +29,9 @@ Bugs in Lumo itself belong to Proton: https://github.com/ProtonLumo/lumo-desktop
   listener that shows that workspace when Lumo starts from a click and moves
   any other app that opens there back to your normal workspace, plus the
   Super+Shift+L binding (only if that key is free). It never
-  edits your Hyprland config files. Disabling or removing the plugin takes
-  it all out again, and so does a config reload.
+  edits your Hyprland config files. Disabling or removing the plugin removes the
+  listener, the rule and the binding and puts the overlay away, so nothing
+  of OmaLumo acts on windows afterwards. A config reload clears them too.
 - Writes one file of its own: `~/.local/state/omalumo/notified-version`,
   so an update notification shows once.
 
