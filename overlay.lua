@@ -95,7 +95,9 @@ end
 
 -- Registered once while the plugin runs, and removed by omalumo_shutdown()
 -- when the plugin is disabled or removed (a config reload also clears it).
-if not _G.omalumo_listener then
+-- Skipped while OmaLumo 0.1.0's listener (marked by _G.omalumo_listening) is
+-- still loaded: it does the same job until the user's next config reload.
+if not _G.omalumo_listener and _G.omalumo_listening == nil then
   _G.omalumo_listener = hl.on("window.open", function(window)
     if not window then
       return
