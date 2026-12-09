@@ -32,6 +32,8 @@ Bugs in Lumo itself belong to Proton: https://github.com/ProtonLumo/lumo-desktop
   edits your Hyprland config files. Disabling or removing the plugin removes the
   listener, the rule and the binding and puts the overlay away, so nothing
   of OmaLumo acts on windows afterwards. A config reload clears them too.
+  Updating from 0.1.0, whose listener can't be removed directly, reloads
+  the Hyprland config once at startup to clear it.
 - Writes one file of its own: `~/.local/state/omalumo/notified-version`,
   so an update notification shows once.
 

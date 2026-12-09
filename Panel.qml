@@ -225,7 +225,20 @@ Panel {
   // previous copy of this widget (a plugin reload) always runs first.
   Component.onCompleted: { probe(); bindDelay.start() }
 
-  Timer { id: bindDelay; interval: 800; onTriggered: root.applyKeybind() }
+  Timer { id: bindDelay; interval: 800; onTriggered: legacyCheck.running = true }
+
+  // OmaLumo 0.1.0 registered its window listener without keeping a handle,
+  // marked only by _G.omalumo_listening, so nothing can remove it later. If
+  // that marker is in Hyprland, reload the Hyprland config once: the reload
+  // clears every runtime rule, binding and listener, the old one included,
+  // and "configreloaded" below sets this version up again. Otherwise just
+  // apply the keybind.
+  Process {
+    id: legacyCheck
+    command: ["bash", "-c",
+      '[ "$(hyprctl repl "return tostring(_G.omalumo_listening ~= nil)")" = "true" ] || exit 3; hyprctl reload >/dev/null']
+    onExited: function(exitCode) { if (exitCode !== 0) root.applyKeybind() }
+  }
 
   // Disabling or removing the plugin takes its listener, shortcut and popup
   // rule out of Hyprland and puts the overlay away, so nothing of OmaLumo is

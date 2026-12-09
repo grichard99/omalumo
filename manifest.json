@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.grichard99.omalumo",
   "name": "OmaLumo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "grichard99",
   "license": "MIT",
   "description": "Proton's Lumo AI, built for Omarchy. One click in the bar opens Lumo; the plugin installs and updates Proton's official, signature-verified app for you.",
