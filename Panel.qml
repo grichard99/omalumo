@@ -166,6 +166,11 @@ Panel {
 
   onKeybindOnChanged: applyKeybind()
 
+  // The card's switches. Keys and values are fixed strings from this file.
+  function saveSetting(key, value) {
+    Util.execArgv(["omarchy", "bar", "set", moduleName, key, value])
+  }
+
   Connections {
     target: Hyprland
     function onRawEvent(event) {
@@ -388,6 +393,38 @@ Panel {
             tooltipText: "Super + T"
             onClicked: root.windowAction("tile")
           }
+        }
+
+        PanelSeparator {
+          width: parent.width
+          foreground: Commons.Color.popups.text
+        }
+
+        // The widget's settings, here because Omarchy has no screen for a
+        // bar widget's options. Each writes through `omarchy bar set`, and the
+        // change applies live.
+        Toggle {
+          width: parent.width
+          label: strings.t("setting.overlay")
+          description: strings.t("setting.overlay.description")
+          checked: root.overlayOn
+          onClicked: root.saveSetting("windowMode", root.overlayOn ? "tiled" : "overlay")
+        }
+
+        Toggle {
+          width: parent.width
+          label: strings.t("setting.keybind")
+          description: strings.t("setting.keybind.description")
+          checked: root.keybindOn
+          onClicked: root.saveSetting("keybind", root.keybindOn ? "off" : "on")
+        }
+
+        Toggle {
+          width: parent.width
+          label: strings.t("setting.notifications")
+          description: strings.t("setting.notifications.description")
+          checked: root.notificationsOn
+          onClicked: root.saveSetting("notifications", root.notificationsOn ? "off" : "on")
         }
 
         Text {

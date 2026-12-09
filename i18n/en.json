@@ -19,5 +19,11 @@
   "notify.update.title": "Lumo %1 is ready",
   "notify.update.body": "Proton released a new Lumo. Right click the Lumo icon to update.",
   "action.fullscreen": "Full screen",
-  "action.tile": "Tile or popup"
+  "action.tile": "Tile or popup",
+  "setting.overlay": "Open as a popup",
+  "setting.overlay.description": "Lumo slides down over your screen. Off: a normal window.",
+  "setting.keybind": "Super + Shift + L",
+  "setting.keybind.description": "Opens and hides Lumo. Skipped if the key is already yours.",
+  "setting.notifications": "Notifications",
+  "setting.notifications.description": "Tell me when a Lumo update is ready."
 }
