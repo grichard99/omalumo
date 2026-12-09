@@ -32,6 +32,9 @@ Panel {
   readonly property bool notificationsOn: setting("notifications", "on") !== "off"
   readonly property bool overlayOn: setting("windowMode", "overlay") !== "tiled"
   readonly property bool keybindOn: setting("keybind", "on") !== "off"
+  // OmaLumo 0.1.0's window listener is still loaded in Hyprland (see
+  // legacyCheck below). Cleared by the next config reload.
+  property bool legacyHelper: false
 
   // What pacman has: our package, or the AUR's repack of the same app.
   property bool probed: false
@@ -174,7 +177,10 @@ Panel {
   Connections {
     target: Hyprland
     function onRawEvent(event) {
-      if (event && String(event.name) === "configreloaded") root.applyKeybind()
+      if (event && String(event.name) === "configreloaded") {
+        root.legacyHelper = false
+        root.applyKeybind()
+      }
     }
   }
 
@@ -228,16 +234,19 @@ Panel {
   Timer { id: bindDelay; interval: 800; onTriggered: legacyCheck.running = true }
 
   // OmaLumo 0.1.0 registered its window listener without keeping a handle,
-  // marked only by _G.omalumo_listening, so nothing can remove it later. If
-  // that marker is in Hyprland, reload the Hyprland config once: the reload
-  // clears every runtime rule, binding and listener, the old one included,
-  // and "configreloaded" below sets this version up again. Otherwise just
-  // apply the keybind.
+  // marked only by _G.omalumo_listening, and only a Hyprland config reload
+  // can remove it. OmaLumo never reloads on its own, because a reload also
+  // resets other tools' runtime-only Hyprland changes. Until the user's next
+  // reload, the old listener keeps doing its job (this version doesn't add a
+  // second one), and the card offers "Finish update" to reload now.
   Process {
     id: legacyCheck
     command: ["bash", "-c",
-      '[ "$(hyprctl repl "return tostring(_G.omalumo_listening ~= nil)")" = "true" ] || exit 3; hyprctl reload >/dev/null']
-    onExited: function(exitCode) { if (exitCode !== 0) root.applyKeybind() }
+      '[ "$(hyprctl repl "return tostring(_G.omalumo_listening ~= nil)")" = "true" ]']
+    onExited: function(exitCode) {
+      root.legacyHelper = exitCode === 0
+      root.applyKeybind()
+    }
   }
 
   // Disabling or removing the plugin takes its listener, shortcut and popup
@@ -420,6 +429,28 @@ Panel {
             tooltipText: "Super + T"
             onClicked: root.windowAction("tile")
           }
+        }
+
+        // Updating from 0.1.0: the user decides when Hyprland reloads.
+        Button {
+          width: parent.width
+          visible: root.legacyHelper
+          bordered: true
+          focusable: true
+          iconText: "\u{F0450}"
+          text: strings.t("action.finishUpdate")
+          onClicked: Util.execArgv(["hyprctl", "reload"])
+        }
+
+        Text {
+          width: parent.width
+          visible: root.legacyHelper
+          textFormat: Text.PlainText
+          wrapMode: Text.WordWrap
+          text: strings.t("note.legacy")
+          color: Qt.darker(Commons.Color.popups.text, 1.5)
+          font.family: Style.font.family
+          font.pixelSize: Style.font.caption
         }
 
         PanelSeparator {

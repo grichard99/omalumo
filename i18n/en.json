@@ -27,5 +27,7 @@
   "setting.keybind": "Super + Shift + L",
   "setting.keybind.description": "Opens and hides Lumo. Skipped if the key is already yours.",
   "setting.notifications": "Notifications",
-  "setting.notifications.description": "Tell me when a Lumo update is ready."
+  "setting.notifications.description": "Tell me when a Lumo update is ready.",
+  "action.finishUpdate": "Finish update",
+  "note.legacy": "Part of OmaLumo 0.1.0 is still loaded in Hyprland. Finish update reloads your Hyprland config to replace it, which also resets other runtime-only Hyprland changes. Logging out, or your next config reload, does the same."
 }
