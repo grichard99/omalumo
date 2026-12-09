@@ -35,9 +35,9 @@ Most AI assistants are built on collecting your conversations. [Lumo](https://pr
 - **Open source.** Lumo's apps are open source, so anyone can check these claims.
 - **European.** Proton is based in Switzerland, and Lumo is subject to GDPR. You can delete your data anytime.
 
-### A generous free tier
+### A solid free tier
 
-Proton gives Lumo a generous free plan. A free Proton account gets you private AI chat with encrypted chat history, web search for up-to-date answers, and file uploads, with no credit card needed.
+Proton gives Lumo a solid free plan. A free Proton account gets you private AI chat with encrypted chat history, web search for up-to-date answers, and file uploads, with no credit card needed.
 
 [Lumo Plus](https://proton.me/lumo/pricing) raises the limits on messages, history, image generation and projects, if you ever want more. OmaLumo works the same with either.
 
