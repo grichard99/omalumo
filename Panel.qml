@@ -51,6 +51,14 @@ Panel {
   readonly property bool lumoOpen: lumoWindow !== null
   readonly property bool lumoFocused: lumoWindow !== null && lumoWindow.activated
 
+  // When Lumo last lost focus. Moving the pointer from the centered popup up
+  // to the bar crosses whatever window is behind it, and focus follows the
+  // mouse there, so by the click Lumo has just lost focus. A click within a
+  // moment of that still counts as "Lumo was in front".
+  property real lumoBlurredAt: 0
+  readonly property int recentFocusMs: 2000
+  onLumoFocusedChanged: if (!lumoFocused) lumoBlurredAt = Date.now()
+
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   function pkgField(name) {
@@ -86,13 +94,14 @@ Panel {
     pacmanQuery.running = true
   }
 
-  // Left click: show Lumo, or hide it when it's the focused window.
+  // Left click: show Lumo, or hide it when it's in front (focused, or was
+  // until the pointer travelled to the bar).
   function openLumo() {
     if (!installed) {
       root.open()
       return
     }
-    if (lumoFocused) {
+    if (lumoOpen && (lumoFocused || Date.now() - lumoBlurredAt < recentFocusMs)) {
       lumoWindow.close()
       return
     }
