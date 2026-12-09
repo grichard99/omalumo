@@ -2,6 +2,10 @@
 
 **Private AI, one keystroke away on Omarchy.**
 
+```bash
+omarchy plugin add https://github.com/grichard99/omalumo --enable
+```
+
 OmaLumo puts Proton's [Lumo](https://lumo.proton.me) in your bar. Press **Super + Shift + L** and Lumo slides down over your screen. Ask anything. Press it again and Lumo slides away, still running and ready for the next question.
 
 <p align="center">

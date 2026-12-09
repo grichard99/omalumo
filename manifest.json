@@ -5,7 +5,7 @@
   "version": "0.1.3",
   "author": "grichard99",
   "license": "MIT",
-  "description": "Proton's Lumo AI, built for Omarchy. One click in the bar opens Lumo; the plugin installs and updates Proton's official, signature-verified app for you.",
+  "description": "Proton's Lumo AI, built for Omarchy. One click in the bar opens Lumo; the plugin installs and updates Proton's official, signature-verified app for you. Install: omarchy plugin add https://github.com/grichard99/omalumo --enable",
   "kinds": [
     "bar-widget"
   ],
