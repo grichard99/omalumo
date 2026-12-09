@@ -34,6 +34,9 @@ person who can change anything, while anyone can still open issues.
   updates and deletions.
 
 **Actions > General**
+- Actions permissions: **Allow enterprise, and select non-enterprise, actions
+  and reusable workflows**, with only **Allow actions created by GitHub**
+  ticked, and **Require actions to be pinned to a full-length commit SHA**.
 - Workflow permissions: **Read repository contents**, and tick **Allow
   GitHub Actions to create and approve pull requests** (the watcher needs it).
 - Fork pull request workflows: **Require approval for all external
