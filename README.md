@@ -111,7 +111,7 @@ The release watch checks Proton's official update feed every six hours. When Pro
 - **No secrets in this repo.** The workflows use only GitHub's built-in token.
 - **The widget never downloads anything and never asks for root.** Installs and updates run in a terminal you can see, where `makepkg` and `pacman` do the work.
 - **Your sign-in is Proton's.** It happens in your own browser, and OmaLumo never sees it.
-- **Every change is reviewed.** The maintainer is the required reviewer of every file, and changes to the package, scripts or plugin code from anyone else fail the checks.
+- **One person can change it.** Only the maintainer can push, tag or release, and pull requests are limited to the maintainer and the Proton release watcher. Everyone is welcome to open issues; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Details are in [SECURITY.md](SECURITY.md). Found a problem? Report it privately there.
 

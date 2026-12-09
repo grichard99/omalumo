@@ -14,20 +14,31 @@
 
 ## One-time GitHub setup
 
-1. Settings > Actions > General: "Allow GitHub Actions to create and approve
-   pull requests" on (the watcher needs it), and "Require approval for all
-   outside collaborators" for fork pull request workflows.
-2. Branch protection (or a ruleset) on `staging` and `main`: require a pull
-   request, require review from Code Owners, require the **Verify package**
-   check, no force-push, no deletion. Never require only one approval a bot
-   could give.
-3. Create the label once:
-   ```bash
-   gh label create proton-official-release --color 6D4AFF \
-     --description "Opened automatically: Proton published a new official Lumo release"
-   ```
-4. Never add a `pull_request_target` or `issue_comment` workflow with write
-   permissions: either would let someone else's pull request act as the bot.
+Right after creating the repository, run:
+
+```bash
+bash scripts/github-lockdown.sh grichard99/omalumo
+```
+
+It makes the owner the only person who can change anything, and prints the
+state so you can check it:
+
+- Issues open to everyone. Pull requests limited to collaborators (there are
+  none), so strangers can't open them. No wiki, projects or discussions.
+- `main` and `staging`: changes only through a pull request with the code
+  owner's review and a passing **Verify package**; no force-push or deletion.
+  Only the owner (the admin role) can bypass.
+- `v*` tags: only the owner can create, move or delete them. Releases need
+  write access, which only the owner has.
+- Actions: read-only token by default, allowed to open the watcher's pull
+  requests, and workflows from anyone outside the repo wait for approval.
+- The `proton-official-release` label.
+
+Never add collaborators, and never add a `pull_request_target` or
+`issue_comment` workflow with write permissions: either would let someone
+else act as the bot. Run the watcher once afterwards
+(`gh workflow run proton-release-watch.yml`) to confirm it can still open
+its pull request.
 
 ## A Proton release pull request
 
