@@ -2,7 +2,7 @@
 
 Proton's [Lumo](https://lumo.proton.me) AI, built for [Omarchy](https://omarchy.org).
 
-A Lumo icon in your bar. Click it and Lumo pops up in the middle of your screen; click again while it's focused and it tucks away into its tray, still running. Right click for its status, install and updates. OmaLumo installs Proton's official Lumo desktop app for you, and only after checking that the file really came from Proton.
+A Lumo icon in your bar. Click it and Lumo slides down over your screen; click again and it slides away, still running and ready. Right click for its status, install and updates. OmaLumo installs Proton's official Lumo desktop app for you, and only after checking that the file really came from Proton.
 
 > **Unofficial.** OmaLumo is a community plugin. It is not made, signed or supported by Proton. Lumo and Proton are trademarks of Proton AG. The app OmaLumo installs is Proton's own build, byte for byte.
 
@@ -21,12 +21,12 @@ Already have `lumo-bin` from the AUR? OmaLumo works with it, and offers to switc
 
 | Do | What happens |
 | --- | --- |
-| Left click | Opens Lumo as a popup in the middle of the screen. If Lumo already has focus, hides it (Lumo keeps running in its tray). |
+| Left click | Slides Lumo down over your screen, centered, with everything behind it dimmed, like Omarchy's Quake console. Click again to slide it away. It stays ready in the background, so it comes back instantly. |
 | Right click | The OmaLumo card: version, install, update, and once Lumo is open, **Full screen** and **Tile or popup**. |
 | Super + F / Super + T | Omarchy's own keys work on the popup too: full screen, or swap to a normal tile and back. |
 | Keybind | `omarchy-shell io.github.grichard99.omalumo lumo` shows or hides Lumo. Bind it in `~/.config/hypr/bindings.conf`. |
 
-Prefer Lumo as a normal tiled window? Set **Open Lumo as** to **Normal window** in the widget's settings. The popup comes from a Hyprland window rule the plugin adds while it runs; it never edits your Hyprland config.
+Prefer Lumo as a normal tiled window? Set **Open Lumo as** to **Normal window** in the widget's settings. The popup is a Hyprland special workspace of Lumo's own (`overlay.lua`), loaded into Hyprland while the plugin runs; it never edits your Hyprland config. Closing Lumo with its × sends it to its tray as usual, and the next click brings it back onto the overlay.
 
 When a new Lumo release lands in OmaLumo, the icon lights up, you get one notification, and the card offers **Update**. Notifications can be turned off in the widget's settings.
 

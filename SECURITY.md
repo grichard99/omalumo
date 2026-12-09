@@ -24,8 +24,10 @@ Bugs in Lumo itself belong to Proton: https://github.com/ProtonLumo/lumo-desktop
   visible terminal, where `makepkg` and `pacman` ask for your password.
 - Makes no network requests from the widget. The only downloads happen in
   that terminal, by `makepkg`.
-- Adds one Hyprland window rule at runtime (Lumo floats, centered) through
-  `hyprctl eval`. It never edits your Hyprland config files.
+- Loads `overlay.lua` into Hyprland at runtime with `hyprctl eval`: one window
+  rule (Lumo floats, centered, on its own special workspace) and one
+  listener that shows that workspace when Lumo starts from a click. It never
+  edits your Hyprland config files, and a config reload removes it.
 - Writes one file of its own: `~/.local/state/omalumo/notified-version`,
   so an update notification shows once.
 

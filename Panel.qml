@@ -94,11 +94,17 @@ Panel {
     pacmanQuery.running = true
   }
 
-  // Left click: show Lumo, or hide it when it's in front (focused, or was
-  // until the pointer travelled to the bar).
+  // Left click. As an overlay (the default), overlay.lua decides: start
+  // Lumo, slide its overlay in, or slide it back out. As a normal window:
+  // show Lumo, or hide it when it's in front (focused, or was until the
+  // pointer travelled to the bar).
   function openLumo() {
     if (!installed) {
       root.open()
+      return
+    }
+    if (overlayOn) {
+      runOverlay("_G.omalumo_setup(" + overlayGeometry() + ") _G.omalumo_toggle()")
       return
     }
     if (lumoOpen && (lumoFocused || Date.now() - lumoBlurredAt < recentFocusMs)) {
@@ -110,26 +116,22 @@ Panel {
       return
     }
     // Lumo runs one copy: launching again while it sits in the tray brings
-    // its window back. The window rule goes in first, so the window maps
-    // straight into place instead of tiling and jumping.
-    Util.execArgv(["bash", "-c",
-      'hyprctl eval "$1" >/dev/null 2>&1; exec uwsm-app -- gtk-launch lumo.desktop',
-      "omalumo-open", windowRuleLua()])
+    // its window back.
+    Util.execArgv(["uwsm-app", "--", "gtk-launch", "lumo.desktop"])
   }
 
-  // The overlay: a floating window centered on screen, so Lumo drops over
-  // whatever you're doing. Not pinned: Hyprland won't make a pinned window
-  // full screen, and Super+F should work on the popup directly. Added at runtime through Hyprland's Lua, never written to
-  // the user's config. The rule lives in a Lua global, so it is created once
-  // per Hyprland config load: a reload wipes both together, and the next
-  // open adds it again. Every value spliced in below is a number computed
-  // here, never text from outside.
-  function windowRuleLua() {
-    if (!overlayOn)
-      return "if _G.omalumo_overlay then _G.omalumo_overlay:set_enabled(false) end _G.omalumo_overlay_key = nil"
+  // Loads overlay.lua into Hyprland, then runs `call`. The file is wrapped in
+  // do ... end because hyprctl would read its leading "--" comment as a flag.
+  // `call` is built here from fixed text and numbers only.
+  function runOverlay(call) {
+    Util.execArgv(["bash", "-c",
+      'hyprctl eval "do\n$(cat "$1")\nend" >/dev/null && hyprctl eval "$2" >/dev/null',
+      "omalumo-overlay", pluginDir + "/overlay.lua", call])
+  }
 
-    // Centered in the space the bar leaves: shifted half the bar's thickness
-    // away from whichever edge it's on.
+  // The overlay's size and place: centered in the space the bar leaves,
+  // shifted half the bar's thickness away from whichever edge it's on.
+  function overlayGeometry() {
     var pos = root.bar && root.bar.position ? String(root.bar.position) : "top"
     var barWindow = button.QsWindow.window
     var thick = Math.round(barWindow ? (pos === "left" || pos === "right" ? barWindow.width : barWindow.height) : 26)
@@ -138,22 +140,12 @@ Panel {
     var titleBar = 32
     var dx = pos === "left" ? Math.round(thick / 2) : pos === "right" ? -Math.round(thick / 2) : 0
     var dy = Math.round(titleBar / 2) + (pos === "top" ? Math.round(thick / 2) : pos === "bottom" ? -Math.round(thick / 2) : 0)
-    var x = "(monitor_w*0.5-window_w*0.5+(" + dx + "))"
-    var y = "(monitor_h*0.5-window_h*0.5+(" + dy + "))"
-    var w = "(monitor_w*0.55)", h = "(monitor_h*0.72)"
-    var key = ["v2", x, y, w, h].join("|")
-    // Created once per Hyprland config load, and again when the geometry
-    // changes (a new OmaLumo version, or the bar moved).
-    return "local k = \"" + key + "\" "
-         + "if _G.omalumo_overlay_key ~= k or not (_G.omalumo_overlay and _G.omalumo_overlay:is_enabled()) then "
-         + "if _G.omalumo_overlay then _G.omalumo_overlay:set_enabled(false) end "
-         + "_G.omalumo_overlay = hl.window_rule({ match = { class = \"^lumo-desktop$\" }, "
-         + "float = true, size = { \"" + w + "\", \"" + h + "\" }, "
-         + "move = { \"" + x + "\", \"" + y + "\" } }) "
-         + "_G.omalumo_overlay_key = k end"
+    return '{ x = "(monitor_w*0.5-window_w*0.5+(' + dx + '))", '
+         + 'y = "(monitor_h*0.5-window_h*0.5+(' + dy + '))", '
+         + 'w = "(monitor_w*0.55)", h = "(monitor_h*0.72)" }'
   }
 
-  onOverlayOnChanged: Util.execArgv(["hyprctl", "eval", windowRuleLua()])
+  onOverlayOnChanged: if (!overlayOn) runOverlay("_G.omalumo_off()")
 
   // The card's window buttons, aimed at Lumo's window by class so they work
   // whatever has focus. Fixed strings only.
