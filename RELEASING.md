@@ -14,31 +14,38 @@
 
 ## One-time GitHub setup
 
-Right after creating the repository, run:
+All in the repository's **Settings**. Together they make the owner the only
+person who can change anything, while anyone can still open issues.
 
-```bash
-bash scripts/github-lockdown.sh grichard99/omalumo
-```
+**General**
+- Features: **Issues** on. **Wiki**, **Discussions** and **Projects** off.
+- Features > Pull requests: **Collaborators only**. With no collaborators,
+  strangers can't open pull requests; the release watcher still can.
+- Pull requests: **Automatically delete head branches** on, auto-merge off.
 
-It makes the owner the only person who can change anything, and prints the
-state so you can check it:
+**Collaborators**
+- Nobody. Only the owner can push, tag or release.
 
-- Issues open to everyone. Pull requests limited to collaborators (there are
-  none), so strangers can't open them. No wiki, projects or discussions.
-- `main` and `staging`: changes only through a pull request with the code
-  owner's review and a passing **Verify package**; no force-push or deletion.
-  Only the owner (the admin role) can bypass.
-- `v*` tags: only the owner can create, move or delete them. Releases need
-  write access, which only the owner has.
-- Actions: read-only token by default, allowed to open the watcher's pull
-  requests, and workflows from anyone outside the repo wait for approval.
-- The `proton-official-release` label.
+**Rules > Rulesets** (add the owner's admin role to the bypass list on both)
+- *Protect main and staging*: target `main` and `staging`. Restrict
+  deletions, block force pushes, require a pull request with 1 approval and
+  Code Owner review, require the **Verify package** status check.
+- *Owner-only release tags*: target tags matching `v*`. Restrict creations,
+  updates and deletions.
 
-Never add collaborators, and never add a `pull_request_target` or
-`issue_comment` workflow with write permissions: either would let someone
-else act as the bot. Run the watcher once afterwards
-(`gh workflow run proton-release-watch.yml`) to confirm it can still open
-its pull request.
+**Actions > General**
+- Workflow permissions: **Read repository contents**, and tick **Allow
+  GitHub Actions to create and approve pull requests** (the watcher needs it).
+- Fork pull request workflows: **Require approval for all external
+  contributors**.
+
+**Issues > Labels**
+- Add `proton-official-release`, color `#6D4AFF`.
+
+Then run the watcher once (Actions > Proton release watch > Run workflow) to
+confirm it can still open its pull request with pull requests limited to
+collaborators. Never add a `pull_request_target` or `issue_comment` workflow
+with write permissions: either would let someone else act as the bot.
 
 ## A Proton release pull request
 
