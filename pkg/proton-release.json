@@ -1,8 +1,8 @@
 {
-  "version": "0.5.11",
-  "pub_date": "2026-12-01T12:41:44Z",
-  "url": "https://lumo.protondownload.com/linux/0.5.11/Lumo_0.5.11_amd64.deb",
-  "sha512": "ff938727a18e267f7a772683a0b453dc150feced7c168b596654a68af5a9f35224f391e3af24726fbe707875f4a88d0b2418b852356c4718357bc530040132ae",
+  "version": "0.5.12",
+  "pub_date": "2026-12-11T08:36:13Z",
+  "url": "https://lumo.protondownload.com/linux/0.5.12/Lumo_0.5.12_amd64.deb",
+  "sha512": "fb72e0c3f30e81e631b021b63db80057a50c0920b78740fd0710ccdd79db3c79461831fef559691b9748a7af212ec584a9f6bb6b59c9a30c9bf3051a62123639",
   "minimum_supported_version": "0.5.2",
   "signed_by_proton_key": "3EA90D9888F25E1",
   "manifest": "https://lumo.protondownload.com/desktop/linux/latest.json"

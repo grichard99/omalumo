@@ -10,7 +10,7 @@
 # from the script's template and fails if this file differs in any way.
 
 pkgname=omalumo-lumo
-pkgver=0.5.11
+pkgver=0.5.12
 pkgrel=1
 pkgdesc="Proton's official Lumo desktop app, unmodified, installed by OmaLumo"
 arch=('x86_64')
@@ -25,7 +25,7 @@ provides=("lumo=${pkgver}")
 conflicts=('lumo' 'lumo-bin')
 source=("Lumo_${pkgver}_amd64.deb::https://lumo.protondownload.com/linux/${pkgver}/Lumo_${pkgver}_amd64.deb")
 noextract=("Lumo_${pkgver}_amd64.deb")
-sha512sums=('ff938727a18e267f7a772683a0b453dc150feced7c168b596654a68af5a9f35224f391e3af24726fbe707875f4a88d0b2418b852356c4718357bc530040132ae')
+sha512sums=('fb72e0c3f30e81e631b021b63db80057a50c0920b78740fd0710ccdd79db3c79461831fef559691b9748a7af212ec584a9f6bb6b59c9a30c9bf3051a62123639')
 
 package() {
   # Ownership comes from the build, never from the archive.

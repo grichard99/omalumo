@@ -1,6 +1,6 @@
 drwxr-xr-x 0/0 0 usr
 drwxr-xr-x 0/0 0 usr/bin
--rwxr-xr-x 0/0 18224208 usr/bin/lumo-desktop
+-rwxr-xr-x 0/0 18349648 usr/bin/lumo-desktop
 drwxr-xr-x 0/0 0 usr/share
 drwxr-xr-x 0/0 0 usr/share/applications
 -rw-r--r-- 0/0 219 usr/share/applications/lumo.desktop

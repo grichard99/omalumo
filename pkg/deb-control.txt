@@ -1,5 +1,5 @@
 Package: lumo
-Version: 0.5.11
+Version: 0.5.12
 Architecture: amd64
 Depends: libc6 (>= 2.35), libayatana-appindicator3-1, libwebkit2gtk-4.1-0, libgtk-3-0
 Recommends: gnome-keyring | kwalletd6 | kwalletd5
